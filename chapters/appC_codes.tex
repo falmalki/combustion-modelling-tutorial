@@ -1,0 +1,25 @@
+\chapter{Reference codes}
+\label{app:codes}
+
+All programs require Python~3 with \texttt{numpy}, \texttt{scipy} and
+\texttt{matplotlib}. \texttt{python3 codes/run\_all.py} regenerates all data
+(\texttt{figures/data}) and figures (\texttt{figures/*.pdf}) in about thirty
+minutes on a laptop.
+
+\section{Finite differences and Newton's method}
+\lstinputlisting[style=py]{codes/fdtools.py}
+
+\section{Planar premixed flame}
+\lstinputlisting[style=py]{codes/premixed_1d.py}
+
+\section{Counterflow diffusion flame and Liñán's equation}
+\lstinputlisting[style=py]{codes/counterflow_df.py}
+
+\section{Instabilities: dispersion relation and Sivashinsky equation}
+\lstinputlisting[style=py]{codes/instability.py}
+
+\section{Two-dimensional travelling flames (triple flames, channel flames)}
+\lstinputlisting[style=py]{codes/td2d.py}
+
+\section{Figures}
+\lstinputlisting[style=py]{codes/make_figures.py}

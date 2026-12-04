@@ -1,0 +1,929 @@
+\chapter{Premixed flames}
+\label{ch:premixed}
+
+\begin{diagq}
+Why does the planar flame problem require an extra condition such as
+$\theta(0)=\theta_{\text{pin}}$, and what does this have to do with $U$ being
+an eigenvalue?
+\tcblower
+The equations are autonomous (no explicit $x$), so any translate of a
+solution is a solution. The pinning condition selects one translate. It adds
+one equation; to keep a well-posed system one more unknown is needed, which
+is $U$: solutions exist only for the special value(s) of $U$, which is
+therefore a nonlinear eigenvalue.
+\end{diagq}
+
+\begin{diagq}
+For an overall reaction of order $n=2$, how do $\SL$ and the mass burning
+rate $\rho_u\SL$ change when the pressure is doubled?
+\tcblower
+$\SL\propto p^{(n-2)/2}=p^0$: unchanged; $\rho_u\SL\propto p$: doubled. (Real
+hydrocarbon flames have effective orders slightly below 2, so $\SL$
+decreases mildly with pressure.)
+\end{diagq}
+
+\begin{diagq}
+A lean hydrogen flame has $\Le=0.3$ and $\beta=10$. Does NEF theory predict a
+planar flame that is stable or cellular?
+\tcblower
+$l=\beta(\Le-1)=-7<-2$: the planar flame is cellularly unstable.
+\end{diagq}
+
+\begin{diagq}
+A flame with unit Lewis number suffers a reduced heat loss $k=0.1$. Is it
+alive? What if $k=0.2$?
+\tcblower
+$k=0.1<k_E=1/(2e)=0.184$: it burns, with $U$ solving $U^2\ln U=-0.1$, i.e.\
+$U\approx0.878$ on the fast branch. For $k=0.2>k_E$ it is extinguished.
+\end{diagq}
+
+
+%=====================================================================
+\section{Physical and chemical description}
+\label{sec:pm-physics}
+
+A premixed flame is a self-sustained front that propagates into a
+combustible mixture at a speed $\SL$ determined by the mixture alone. Its
+structure (\cref{fig:pm-structure}) comprises
+\begin{itemize}[nosep]
+  \item a \textbf{preheat zone}, of thickness $\order{\dL}$, where the
+        mixture is heated by conduction from the hot region; chemistry is
+        frozen because the temperature is too low;
+  \item a thin \textbf{reaction zone}, of thickness $\order{\dL/\beta}$,
+        located where the temperature is within $\order{\beta^{-1}}$ of its
+        maximum; there the deficient reactant is consumed and the heat is
+        released;
+  \item the \textbf{burnt gas}, in chemical equilibrium (complete
+        consumption of the deficient reactant for an irreversible reaction).
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \draw[->] (-6,0) -- (6,0) node[right] {$x$};
+  \draw[->] (0,-0.2) -- (0,3.6);
+  % temperature
+  \draw[very thick,red!70!black,domain=-6:0,samples=80] plot (\x,{3*exp(\x)});
+  \draw[very thick,red!70!black] (0,3) -- (6,3) node[above left] {$\theta$};
+  % fuel
+  \draw[very thick,blue!70!black,domain=-6:0,samples=80] plot (\x,{3*(1-exp(0.7*\x))});
+  \draw[very thick,blue!70!black] (0,0) -- (6,0.0);
+  \node[blue!70!black] at (-4.6,2.7) {$y_F$};
+  % reaction
+  \fill[green!50!black,opacity=0.35] plot[domain=-0.6:0.6,samples=60] (\x,{2.6*exp(-25*\x*\x)});
+  \node[green!40!black] at (1.2,2.1) {$\omega$};
+  \draw[dashed] (-3,-0.4) -- (-3,3.5);
+  \draw[<->] (-3,-0.3) -- (0,-0.3) node[midway,below] {preheat zone $\sim\dL$};
+  \draw[<->] (-0.35,3.4) -- (0.35,3.4) node[midway,above] {$\sim\dL/\beta$};
+  \node at (3.5,1.5) {burnt gas};
+  \node at (-4.5,1.2) {fresh mixture};
+  \draw[->,thick] (-5.8,0.5) -- (-4.8,0.5) node[midway,above] {$\SL$};
+\end{tikzpicture}
+\caption{Structure of a planar premixed flame in the frame of the flame
+(fresh mixture arrives from the left with speed $\SL$).}
+\label{fig:pm-structure}
+\end{figure}
+
+\paragraph{Mechanism of propagation and scaling of $\SL$.} Heat conducted from
+the reaction zone raises the temperature of the incoming mixture until it
+reacts. In the preheat zone convection balances conduction,
+$\rho c_p \SL\,\Delta T/\delta \sim \lambda\Delta T/\delta^2$, so that
+$\delta\sim D_T/\SL$. The flame speed follows from the requirement that the
+reactant flux $\rho\SL Y_{F,u}$ be consumed in the reaction zone of thickness
+$\delta/\beta$ at the rate prevailing at $\Tad$, reduced by a factor
+$\beta^{-1}$ (only a fraction $\order{\beta^{-1}}$ of fuel remains there):
+\[
+ \rho \SL Y_{F,u}\sim \frac{\delta}{\beta}\,\frac{\rho Y_{F,u}}{\beta}\,B\rho\, e^{-E/R^0\Tad}
+ \quad\Longrightarrow\quad
+ \SL^2 \sim \frac{D_T}{\beta^2}\,B\rho\, e^{-E/R^0\Tad}.
+\]
+Hence (i) $\SL\propto\exp(-E/2R^0\Tad)$: the speed is controlled by the
+adiabatic flame temperature; (ii) $\SL\propto\sqrt{D_T}$; (iii) since
+$\rho\propto p$, $\SL\propto p^{(n-2)/2}$ for an overall reaction order $n$.
+The precise coefficient (the factor 2 and the Lewis number in \eqref{eq:Lambda})
+is the result of the ZFK analysis below.
+
+\paragraph{Chemical aspects.} In real flames the reaction zone is itself
+structured: a thin inner \emph{fuel-consumption layer} where radicals attack
+the fuel, and a thicker \emph{oxidation layer} where CO and H$_2$ are oxidised.
+The one-step model lumps these into a single sheet. The lean and rich
+flammability limits ($\phi\approx 0.5$ and $1.7$ for methane) are, within our
+model, associated with heat losses (\cref{sec:heatloss}).
+
+%=====================================================================
+\section{The planar flame: formulation as a nonlinear eigenvalue problem}
+\label{sec:pm-planar-model}
+
+Consider the thermo-diffusive model \eqref{eq:TD-theta}--\eqref{eq:TD-yF} for
+a lean mixture ($y_O\equiv1$), with an optional volumetric heat-loss term
+$-\kappa\theta$ (Newtonian cooling, e.g.\ to the walls of a channel). We seek a
+travelling wave $\theta=\theta(x+Ut)$, i.e.\ a steady solution in a frame
+attached to the flame, through which the fresh gas flows with speed $U$
+(in units of $\SL$) from $x=-\infty$:
+\begin{keybox}[Planar premixed flame problem]
+\begin{align}
+  U\,\theta' &= \theta'' + \omega - \kappa\theta, \label{eq:pf-theta}\\
+  U\,y' &= \Le^{-1} y'' - \omega, \label{eq:pf-y}\\
+  \omega &= \frac{\beta^2}{2\Le}\,y\,\exp\!\left(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\right),\label{eq:pf-omega}\\
+  x\to-\infty:&\quad \theta=0,\ y=1;\qquad x\to+\infty:\quad \theta'=y'=0. \label{eq:pf-bc}
+\end{align}
+\end{keybox}
+
+\paragraph{Why an eigenvalue problem?} The system is autonomous: if
+$(\theta(x),y(x))$ is a solution, so is $(\theta(x+c),y(x+c))$ for any $c$.
+We may therefore impose an additional condition fixing the flame location,
+e.g.\ the \emph{pinning condition}
+\begin{equation}
+  \theta(0) = \theta_{\text{pin}}\qquad(\text{say } \theta_{\text{pin}}=1/2).
+  \label{eq:pin}
+\end{equation}
+The system is of order four with four boundary conditions plus
+\eqref{eq:pin}: one too many for given $U$. Hence a solution exists only for
+special values of $U$: the propagation speed is a \emph{nonlinear
+eigenvalue}. (For the model with an ignition temperature cut-off the
+existence and uniqueness of $U$ was proved by Kanel', and by
+Berestycki, Nicolaenko and Scheurer \cite{BNS1985}.)
+
+\paragraph{The cold-boundary difficulty.} Strictly, $\omega(\theta=0)>0$, so
+the fresh mixture reacts slowly and no steady solution exists on an infinite
+domain. The difficulty is resolved physically by noting that the reaction
+time at $\theta=0$, of order $\exp(\beta/(1-\alpha))$, is astronomically large;
+mathematically by truncating the domain, by introducing an ignition
+temperature, or simply by working with $\beta\to\infty$ where the rate is
+exactly zero for $\theta<1$.
+
+\paragraph{Integral relations.} Integrating \eqref{eq:pf-y} over the real line
+for $\kappa=0$ gives
+\begin{equation}
+  U = \int_{-\infty}^{\infty}\omega\,\dd x ,
+  \label{eq:burning-rate}
+\end{equation}
+the \emph{burning speed} equals the total reaction rate. With
+\eqref{eq:pf-theta}, $U[\theta]_{-\infty}^{\infty}=\int\omega\,\dd x$, so
+$\theta_b=1$ for adiabatic flames whatever $\Le$.
+
+%=====================================================================
+\begin{predictq}
+Before reading the ZFK analysis: if the reaction-rate prefactor $\Lambda$ is
+multiplied by $4$, by what factor does the flame speed change? Why?
+\tcblower
+By $2$: $U^2\propto\Lambda$ \eqref{eq:ZFK-general}. Heuristically $\SL\sim
+\sqrt{D_T/t_c}$: the flame thickness adjusts so that diffusion and reaction
+times balance, which gives a square root.
+\end{predictq}
+
+\section{Asymptotic analysis for large activation energy (ZFK theory)}
+\label{sec:zfk}
+
+We now solve \eqref{eq:pf-theta}--\eqref{eq:pf-bc} for $\kappa=0$ in the limit
+$\beta\to\infty$ with $\Le$ and $\alpha$ fixed. The analysis is due to
+Zeldovich and Frank-Kamenetskii (1938) in its physical form and was put into
+the framework of matched asymptotic expansions by Bush and Fendell (1970).
+Let the reaction sheet be located at $x=0$ (this replaces \eqref{eq:pin}).
+
+\subsection{Outer problem}
+For $x<0$, $\theta<1$ by an $\order{1}$ amount and
+$\omega=\order{\beta^2 e^{-c\beta}}$ is exponentially small. For $x>0$
+the fuel is exhausted, $y=0$ (to all algebraic orders). Expanding
+$\theta = \theta_0 + \beta^{-1}\theta_1+\dots$,
+$y=y_0+\beta^{-1}y_1+\dots$, $U=U_0+\beta^{-1}U_1+\dots$, the leading-order
+outer equations are linear:
+\begin{equation}
+  U_0\theta_0' = \theta_0'',\qquad U_0 y_0' = \Le^{-1}y_0''\qquad(x<0),
+\end{equation}
+with solutions that are bounded at $-\infty$ and satisfy
+$\theta_0(0^-)=1$, $y_0(0^-)=0$ (continuity with the burnt state):
+\begin{equation}
+  \theta_0 = \begin{cases} e^{U_0x}, & x<0,\\ 1, & x>0,\end{cases}\qquad
+  y_0 = \begin{cases} 1-e^{\Le U_0 x}, & x<0,\\ 0, & x>0.\end{cases}
+  \label{eq:outer-solution}
+\end{equation}
+The leading-order solution has a corner at $x=0$: the gradients jump from
+$\theta_0'(0^-)=U_0$ and $y_0'(0^-)=-\Le U_0$ to zero. The value of $U_0$ is
+undetermined at this order: it is fixed by the reaction zone.
+
+\subsection{Inner (reaction-zone) problem}
+In the reaction zone $1-\theta=\order{\beta^{-1}}$ and, to match with the
+outer solution whose $y_0$ vanishes linearly at $x=0$, $y=\order{\beta^{-1}}$.
+The thickness of the zone follows from balancing diffusion and reaction. We
+introduce the stretched coordinate and inner variables
+\begin{equation}
+  \xi = \beta x,\qquad \theta = 1-\frac{\Phi(\xi)}{\beta}+\dots,\qquad
+  y = \frac{Y(\xi)}{\beta}+\dots
+  \label{eq:inner-vars}
+\end{equation}
+\begin{checkq}
+Why is $y=\order{\beta^{-1}}$ in the reaction zone, rather than $\order{1}$
+or exponentially small?
+\hint{Look at the outer solution for $y_0$ just upstream of $x=0$.}
+\tcblower
+The outer fuel profile $y_0=1-e^{\Le Ux}$ vanishes \emph{linearly} at the
+sheet with an $\order{1}$ slope. Over a layer of thickness $\order{\beta^{-1}}$
+the fuel concentration is therefore $\order{\beta^{-1}}$ -- matching demands
+it. It cannot be $\order{1}$ (the outer solution would not vanish at the
+sheet) nor exponentially small (no fuel would be left to burn).
+\end{checkq}
+
+Then
+\[
+  \exp\!\left(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\right)
+  =\exp\!\left(\frac{-\Phi}{1-\alpha\Phi/\beta}\right) = e^{-\Phi}\bigl(1+\order{\beta^{-1}}\bigr),
+\]
+so that $\alpha$ disappears at leading order (it affects only
+$\order{\beta^{-1}}$ corrections). Since $\dd/\dd x=\beta\,\dd/\dd\xi$,
+\[
+ \theta'' = -\beta\,\Phi_{\xi\xi},\qquad U\theta'=-U\Phi_\xi,\qquad
+ \omega = \frac{\beta^2}{2\Le}\frac{Y}{\beta}e^{-\Phi}=\frac{\beta}{2\Le}Ye^{-\Phi},
+\]
+and the leading-order inner equations, $\order{\beta}$, are
+\begin{equation}
+  \Phi_{\xi\xi} = \frac{1}{2\Le}\,Y e^{-\Phi},\qquad
+  \Le^{-1}Y_{\xi\xi} = \frac{1}{2\Le}\,Y e^{-\Phi}:
+  \label{eq:inner-eqs}
+\end{equation}
+\begin{checkq}
+Show that convection is a factor $\beta$ smaller than diffusion in the
+reaction zone, and explain where $\alpha$ went.
+\tcblower
+$\theta''=-\beta\Phi_{\xi\xi}=\order{\beta}$ whereas $U\theta'=-U\Phi_\xi=\order{1}$.
+The exponent is $-\Phi/(1-\alpha\Phi/\beta)=-\Phi+\order{\beta^{-1}}$: $\alpha$
+multiplies $1-\theta=\order{\beta^{-1}}$ and only affects the
+$\order{\beta^{-1}}$ correction to $U$.
+\end{checkq}
+
+convection is negligible in the thin reaction zone, which is a balance
+between diffusion and reaction.
+
+\subsection{Matching and the inner solution}
+\eqref{eq:inner-eqs} implies $(\Phi-\Le^{-1}Y)_{\xi\xi}=0$, i.e.\
+$\Phi-\Le^{-1}Y=a\xi+b$. Matching as $\xi\to+\infty$ with the burnt gas
+($\theta\to1$, $y\to0$ with zero gradients at this order) requires
+$\Phi\to0$, $Y\to0$, hence $a=b=0$:
+\begin{equation}
+  Y = \Le\,\Phi .
+\end{equation}
+Matching as $\xi\to-\infty$ with the outer solution near $x=0^-$,
+\[
+  \theta_0 \sim 1 + U_0 x = 1 + U_0\xi/\beta \quad\Longrightarrow\quad
+  \Phi \sim -U_0\,\xi,\qquad \Phi_\xi\to -U_0,
+\]
+and consistently $y_0\sim-\Le U_0 x$, i.e.\ $Y\sim-\Le U_0\xi=\Le\Phi$. The
+inner problem therefore reduces to
+\begin{equation}
+  \Phi_{\xi\xi} = \frac{1}{2}\,\Phi\,e^{-\Phi},\qquad
+  \Phi\to0\ (\xi\to\infty),\qquad \Phi_\xi\to-U_0\ (\xi\to-\infty).
+  \label{eq:inner-final}
+\end{equation}
+Multiplying by $\Phi_\xi$ and integrating from $\xi=+\infty$ ($\Phi=0$,
+$\Phi_\xi=0$),
+\[
+  \frac{1}{2}\Phi_\xi^2 = \frac{1}{2}\int_0^{\Phi}s\,e^{-s}\,\dd s
+  = \frac{1}{2}\bigl[1-(1+\Phi)e^{-\Phi}\bigr].
+\]
+Letting $\xi\to-\infty$ ($\Phi\to\infty$, $\Phi_\xi\to-U_0$) gives
+\begin{equation}
+  \boxed{U_0^2 = 1}\quad\Longrightarrow\quad U_0 = 1 .
+\end{equation}
+This confirms the choice $\Lambda=\beta^2/(2\Le)$ in \eqref{eq:pf-omega}. More
+generally, for a rate $\Lambda y\,e^{\beta(\theta-1)}$ and diffusivities
+$a$ (heat) and $b$ (fuel), the same steps give
+\begin{equation}
+  U_0^2 = \frac{2\Lambda}{\beta^2}\,\frac{a^2}{b},
+  \label{eq:ZFK-general}
+\end{equation}
+a formula we will use for Taylor dispersion in \cref{sec:taylor}. Repeating
+the analysis for the variable-density equations, written in the mass-weighted
+coordinate $\psi=\int\rho\,\dd x$ so that they take the form treated above
+with $a=\rho^2D_T$, $b=\rho^2D_T/\Le$ and $\Lambda\propto B\rho$ evaluated at
+$\Tad$, gives the celebrated ZFK formula for the burning mass flux
+\begin{equation}
+  (\rho_u\SL)^2 = \frac{2\Le\,(\rho^2 D_T)_b\,B\rho_b\,Y_{O,b}\,
+  e^{-E/R^0\Tad}}{\beta^2},
+  \label{eq:ZFK-dim}
+\end{equation}
+for the rate $\dot\omega=B\rho^2Y_FY_Oe^{-E/R^0T}$ of \eqref{eq:omega-dim}
+(subscript $b$: burnt-gas conditions).
+
+\begin{physbox}[Interpretation]
+\begin{itemize}[nosep]
+\item The flame speed depends on the burning rate at the \emph{adiabatic}
+      temperature only: the exponential sensitivity is captured by
+      $e^{-E/2R^0\Tad}$.
+\item The factor $\Le$ appears because, in the reaction zone, the fuel
+      reaches the sheet by \emph{molecular} diffusion with diffusivity
+      $D_T/\Le$, while the temperature profile is set by heat conduction.
+\item The inner structure \eqref{eq:inner-final} is universal: all premixed
+      flames with one-step chemistry have, to leading order, the same reaction
+      zone.
+\end{itemize}
+\end{physbox}
+
+\subsection{Higher-order corrections}
+Carrying the expansion to $\order{\beta^{-1}}$ gives a correction
+$U=1+U_1/\beta$ that depends on $\alpha$ and $\Le$. In practice, rather than
+computing $U_1$, it is common (and recommended) to compute the exact
+numerical speed $U_{\text{num}}(\beta,\Le,\alpha)$ of the planar flame and to
+use it to rescale numerical results. \Cref{fig:pm-U-beta} shows that
+$1-U=\order{\beta^{-1}}$ with a coefficient of order unity.
+
+%=====================================================================
+\section{Reaction-sheet formulation and near-equidiffusional flames (NEF)}
+\label{sec:nef}
+
+The analysis above extends to multidimensional and unsteady flames. When
+$\Le$ is fixed and different from unity, the leading-order problem is a free
+boundary problem with a temperature that can deviate by $\order{1}$ from
+unity, leading to exponentially large changes of the burning rate.
+The most useful \emph{distinguished limit} is that of
+\textbf{near-equidiffusional flames}, introduced by Matkowsky and
+Sivashinsky:
+\begin{equation}
+  \beta\to\infty,\qquad l=\beta(\Le-1)=\order{1}.
+  \label{eq:NEF-limit}
+\end{equation}
+
+\subsection{Expansion}
+Write
+\begin{equation}
+  \theta = \theta_0 + \beta^{-1}\theta_1 + \dots,\qquad
+  H \equiv \theta + y - 1 = \beta^{-1} h + \dots
+\end{equation}
+Since $\Le^{-1} = 1 - l/\beta + \order{\beta^{-2}}$, the enthalpy equation
+\eqref{eq:H} becomes, at $\order{\beta^{-1}}$ and using $y_0 = 1-\theta_0$,
+\begin{equation}
+  \pd{h}{t}+\vu\cdot\grad h - \lap h = l\,\lap\theta_0 .
+  \label{eq:NEF-h}
+\end{equation}
+Outside the reaction sheet $\vect{x}=\vect{x}_f(t)$, the leading-order
+temperature satisfies
+\begin{equation}
+  \pd{\theta_0}{t}+\vu\cdot\grad\theta_0 = \lap\theta_0\quad\text{(unburnt side)},\qquad
+  \theta_0 \equiv 1\quad\text{(burnt side)}.
+  \label{eq:NEF-theta}
+\end{equation}
+
+\subsection{Jump conditions}
+Let $n$ be the distance normal to the sheet, pointing towards the burnt gas,
+and $\jump{f}=f(0^+)-f(0^-)$. Introducing inner variables
+$\xi=\beta n$, $\theta = 1+\varphi/\beta$, $y = Y/\beta$ (so that
+$\varphi + Y = h_f$ in the sheet, $h_f$ being the value of $h$ there),
+the reaction--diffusion balance in the sheet reads
+\begin{equation}
+  \varphi_{\xi\xi} = -\frac{1}{2}\,(h_f-\varphi)\,e^{\varphi},
+\end{equation}
+with $\varphi\to h_f$ on the burnt side and
+$\varphi_\xi\to\partial\theta_0/\partial n|_{0^-}$ on the unburnt side. A first
+integral gives
+$\frac12(\partial_n\theta_0)^2|_{0^-}=\frac12\int_{-\infty}^{h_f}(h_f-\varphi)e^{\varphi}\dd\varphi=\frac12e^{h_f}$.
+Together with the continuity conditions and the integration of
+\eqref{eq:NEF-h} across the sheet one obtains
+\begin{keybox}[NEF jump conditions at the reaction sheet]
+\begin{equation}
+  \jump{\theta_0}=\jump{h}=0,\qquad
+  \jump{\pd{\theta_0}{n}} = -\exp\!\left(\frac{h_f}{2}\right),\qquad
+  \jump{\pd{h}{n}} = -l\,\jump{\pd{\theta_0}{n}}.
+  \label{eq:NEF-jumps}
+\end{equation}
+\end{keybox}
+The first condition is the \emph{flame-speed relation}: it links the normal
+heat flux into the preheat zone (hence the local propagation speed) to the
+local enthalpy perturbation $h_f$. For a planar adiabatic flame,
+$\partial_n\theta_0|_{0^-}=U$, $h_f=0$, giving $U=1$. Wherever a curved or
+strained flame has $h_f>0$ (excess enthalpy, e.g.\ a flame tip with $\Le<1$)
+it burns more intensely, and vice versa.
+
+\begin{daoubox}[Daou-type use of the NEF model]
+The NEF formulation \eqref{eq:NEF-h}--\eqref{eq:NEF-jumps} is the starting
+point of many analyses in the papers of Daou and co-workers -- for example
+the stability of flames in channels and Hele-Shaw cells, edge flames in
+mixing layers and flames in shear flows. A recurring technique is to combine
+it with a second small parameter (thick flames: $\ell\to0$; weak strain:
+$\epsilon\to0$; small heat release $\alpha\to0$) to obtain explicit formulas
+that are then tested against full numerical solutions.
+\end{daoubox}
+
+%=====================================================================
+\begin{predictq}
+As heat losses increase, does the flame speed decrease smoothly to zero, or
+does something else happen? Sketch your expected $U(k)$ before reading.
+\tcblower
+It does not reach zero: the curve is C-shaped, with a turning point at
+$k_E=1/(2e)$ where $U=e^{-1/2}\approx0.61$. Beyond it no flame exists
+(abrupt extinction); below it there are two solutions, the slow one being
+unstable.
+\end{predictq}
+
+\section{Heat loss, flammability limits and extinction}
+\label{sec:heatloss}
+
+Retaining $\kappa\neq0$ in \eqref{eq:pf-theta}, we take $\kappa=k/\beta$ with
+$k=\order{1}$: losses comparable to the ``sensitivity'' of the reaction rate.
+We consider $\Le=1$ (the result holds in fact for NEF, $l=\order{1}$).
+
+\paragraph{Outer solution.} At leading order losses are negligible:
+$\theta_0=e^{Ux}$ ($x<0$), $\theta_0=1$ ($x>0$), with $U$ to be found. At the
+next order, $h=\beta(\theta+y-1)$ satisfies
+\begin{equation}
+  U h' - h'' = -k\,\theta_0 .
+\end{equation}
+For $x<0$ a particular solution is $(k/U)\,x\,e^{Ux}$ so that
+$h = (k/U)\,x\,e^{Ux} + A\,e^{Ux}$. For $x>0$, on the $\order{1}$ scale the
+burnt gas cools slowly over a distance $\order{\beta}$; near the flame
+$h'=-k/U$ (from $U\theta' = -\kappa\theta$ with $\theta\approx1$).
+Continuity of $h$ and $h'$ across the sheet ($\Le=1$) gives
+\begin{equation}
+  \frac{k}{U} + A\,U = -\frac{k}{U}\quad\Longrightarrow\quad
+  h_f = A = -\frac{2k}{U^2}.
+\end{equation}
+
+\paragraph{Flame-speed relation.} The jump condition \eqref{eq:NEF-jumps}
+with $\partial_n\theta_0|_{0^-}=U$ gives $U=e^{h_f/2}$, hence
+\begin{equation}
+  \boxed{U^2\ln U = -k\quad\text{equivalently}\quad U^2\ln U^2 = -2k.}
+  \label{eq:heatloss-law}
+\end{equation}
+\begin{checkq}
+Derive $k_E$ and $U_E$ from \eqref{eq:heatloss-law}, and give both solutions
+for $k=0.15$.
+\tcblower
+$\dd(-U^2\ln U)/\dd U=-U(2\ln U+1)=0$ gives $U_E=e^{-1/2}$ and
+$k_E=-e^{-1}\ln e^{-1/2}=1/(2e)\approx0.184$. For $k=0.15$: $U=0.783$
+(stable, fast) and $U=0.410$ (unstable, slow).
+\end{checkq}
+
+The function $-U^2\ln U$ has a maximum $1/(2e)$ at $U=e^{-1/2}$: for
+$k>k_E=1/(2e)\approx 0.184$ no solution exists -- the flame is
+\emph{extinguished}. For $k<k_E$ there are two solutions; the slow one is
+unstable. At extinction the flame speed is $e^{-1/2}\approx 0.61$ times the
+adiabatic speed: \emph{premixed flames do not fade out gradually; they
+extinguish abruptly at a finite speed}, which is the basis of the
+heat-loss theory of flammability limits (Spalding).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/premixed_heatloss.pdf}
+\caption{Speed of non-adiabatic planar flames versus the reduced loss
+$k=\beta\kappa/U_0^2$ ($\Le=1$, $\alpha=0.8$). The numerical curves (program
+\texttt{premixed\_1d.py}, ``$\kappa$-mode'') approach the asymptotic C-shaped
+curve \eqref{eq:heatloss-law} as $\beta$ increases; both branches, including
+the turning point, are obtained by prescribing $U$ and solving for $\kappa$.}
+\label{fig:pm-heatloss}
+\end{figure}
+
+%=====================================================================
+\section{Flame stretch and the Markstein number}
+\label{sec:stretch}
+
+A flame element of area $A$ is \emph{stretched} at the rate
+\begin{equation}
+  \mathbb{K} = \frac{1}{A}\frac{\dd A}{\dd t}
+  = -\vn\cdot\grad\times(\vu\times\vn) + S_f\,\divg\vn ,
+  \label{eq:stretch}
+\end{equation}
+the first term being due to the flow strain (tangential divergence of the
+velocity) and the second to the propagation of a curved front with speed
+$S_f$ ($\divg\vn$ is twice the mean curvature). For weak stretch,
+$\mathbb{K}\dL/\SL\ll1$, the flame speed varies linearly:
+\begin{equation}
+  S_f = \SL - \mathcal{L}\,\mathbb{K},\qquad \mathcal{M} = \mathcal{L}/\dL ,
+  \label{eq:markstein}
+\end{equation}
+which defines the Markstein length $\mathcal{L}$ and Markstein number
+$\mathcal{M}$. For the thermo-diffusive NEF model, the long-wave limit of the
+dispersion relation derived in \cref{sec:instab} gives (with the speed
+referred to the reaction sheet)
+\begin{equation}
+  \mathcal{M} = 1 + \frac{l}{2} .
+  \label{eq:markstein-TD}
+\end{equation}
+$\mathcal{M}<0$ (i.e.\ $l<-2$) means that positively stretched flame elements
+(e.g.\ bulges convex towards the fresh gas) burn faster -- the root of the
+cellular instability. With thermal expansion the expression of $\mathcal{M}$
+contains in addition hydrodynamic contributions depending on $\alpha$ and
+on the temperature dependence of the transport coefficients
+(Clavin \cite{Clavin1985}; Matalon and Matkowsky \cite{MatalonMatkowsky1982}).
+
+\paragraph{Counterflow (strained) premixed flames.} In the stagnation-point
+flow $\vu = (\epsilon x,-\epsilon y)$ with fresh gas from $y=+\infty$, a
+planar flame stabilises at $y=y_f$ where the local inflow speed balances its
+propagation speed, $\epsilon y_f\simeq S_f$. The problem
+\begin{equation}
+  -\epsilon y\,\theta' = \theta'' + \omega,\qquad
+  -\epsilon y\,y_F' = \Le^{-1}y_F'' - \omega
+  \label{eq:counterflow-premixed}
+\end{equation}
+can be analysed with the NEF jump conditions. For $\Le>1$ (or with heat loss)
+the flame is weakened by stretch and is extinguished at a critical
+$\epsilon$; for $\Le<1$ the flame can survive pushed against the stagnation
+plane, being extinguished only by incomplete reaction. Daou and Liñán
+\cite{DaouLinan1999} studied the propagation of \emph{ignition and
+extinction fronts} along such counterflowing premixed layers -- an edge-flame
+problem treated in \cref{ch:partial}.
+
+%=====================================================================
+\section{Intrinsic instabilities}
+\label{sec:instab}
+
+\subsection{Hydrodynamic (Darrieus--Landau) instability}
+\label{sec:dl}
+If the flame is regarded as a surface of density discontinuity
+$\rho_u\to\rho_b$, propagating at constant speed $\SL$ relative to the fresh
+gas, with inviscid incompressible flow on each side, a normal-mode analysis
+$\propto e^{ikx+\sigma t}$ gives (Darrieus 1938, Landau 1944)
+\begin{equation}
+  \sigma = \SL k\,\frac{r}{r+1}\left(\sqrt{r+1-\frac1r}-1\right),\qquad
+  r=\frac{\rho_u}{\rho_b}>1,
+  \label{eq:DL}
+\end{equation}
+\emph{positive for all wavenumbers}: every premixed flame is hydrodynamically
+unstable at large scales. Derivation outline: the perturbation is
+irrotational ahead of the flame and contains a vortical part behind it;
+continuity of mass flux and of tangential velocity, the normal-momentum jump
+and the kinematic condition $f_t = u - \SL$ provide a $4\times4$ linear system
+whose determinant vanishes when \eqref{eq:DL} holds. The short waves are
+stabilised by diffusion through the Markstein effect; the hydrodynamic
+theory of Matalon and Matkowsky \cite{MatalonMatkowsky1982} gives
+$\sigma = \omega_{DL}\SL k - [B_1 + \beta(\Le_{\text{eff}}-1)B_2 + \Pr B_3]\,
+D_T k^2$, with coefficients depending on $r$.
+In the thermo-diffusive model, $r=1$ and \eqref{eq:DL} vanishes: only
+diffusive-thermal mechanisms remain.
+
+\subsection{Diffusive-thermal instabilities: the NEF dispersion relation}
+We now derive in full the linear stability of the planar NEF flame. In the
+frame of the unperturbed flame the fresh gas enters with $U=1$ and the base
+state (overbars) is
+\begin{equation}
+  \bar\theta_0 = e^{x},\quad \bar h = -l\,x\,e^{x}\quad(x<0);\qquad
+  \bar\theta_0 = 1,\quad \bar h = 0\quad(x>0).
+  \label{eq:NEF-base}
+\end{equation}
+(Check: $\bar h'-\bar h'' = l\bar\theta_0''$ for $x<0$; $\bar h$ is continuous;
+$\jump{\bar h'}=0-(-l)=l=-l\jump{\bar\theta_0'}$; $h_f=0$ so
+$\jump{\bar\theta_0'}=-1$.)
+
+\paragraph{Step 1: coordinates attached to the sheet.} Let the perturbed sheet
+be $x=F(y,t)=\varepsilon e^{iky+st}$, $\varepsilon\ll1$, and use
+$\eta=x-F(y,t)$. Then $\partial_t\to\partial_t-F_t\partial_\eta$,
+$\partial_y\to\partial_y-F_y\partial_\eta$ and
+\[
+\lap \to \partial_{\eta\eta}(1+F_y^2) + \partial_{yy} - 2F_y\partial_{\eta y} - F_{yy}\partial_\eta .
+\]
+We write $\theta_0=\bar\theta_0(\eta)+\varepsilon\,\Theta(\eta)e^{iky+st}$,
+$h=\bar h(\eta)+\varepsilon\,\mathcal H(\eta)e^{iky+st}$ and linearise. Using
+$F_t=sF$, $F_{yy}=-k^2F$, the equation
+$\partial_t\theta_0+\partial_x\theta_0=\lap\theta_0$ gives on the unburnt side
+\begin{equation}
+  \Theta''-\Theta'-q\,\Theta = -q\,e^{\eta},\qquad q\equiv s+k^2,
+  \label{eq:lin-theta}
+\end{equation}
+while $\Theta\equiv0$ on the burnt side ($\theta_0\equiv1$ there).
+
+\paragraph{Step 2: temperature perturbation.} The homogeneous solutions of
+\eqref{eq:lin-theta} are $e^{\lambda\eta}$, $e^{\mu\eta}$ with
+\begin{equation}
+  \lambda=\frac{1+\Gamma}{2},\qquad \mu=\frac{1-\Gamma}{2},\qquad
+  \Gamma=\sqrt{1+4q}=\sqrt{1+4s+4k^2},
+\end{equation}
+and only $e^{\lambda\eta}$ is bounded as $\eta\to-\infty$ (we need
+$\mathrm{Re}\,\Gamma>1$ so that perturbations also decay in the burnt gas).
+A particular solution is $e^{\eta}$. Continuity of $\theta_0$ at the sheet
+($\theta_0=1$ on both sides) requires $\Theta(0^-)=0$:
+\begin{equation}
+  \Theta = e^{\eta}-e^{\lambda\eta}\qquad(\eta<0).
+\end{equation}
+
+\paragraph{Step 3: enthalpy perturbation.} Linearising \eqref{eq:NEF-h}:
+on the burnt side $\mathcal H''-\mathcal H'-q\mathcal H=0$, so
+$\mathcal H=b\,e^{\mu\eta}$. On the unburnt side
+\[
+ \mathcal H''-\mathcal H'-q\mathcal H = -q\,\bar h' - l\bigl[\Theta''-k^2\Theta+k^2e^{\eta}\bigr]
+ = l\,q(1+\eta)e^{\eta} - l\,e^{\eta} + l(\lambda+s)e^{\lambda\eta},
+\]
+where we used $\lambda^2-\lambda=q$. The term $e^{\lambda\eta}$ is resonant;
+since $(\partial_\eta^2-\partial_\eta-q)(\eta e^{\lambda\eta})=\Gamma e^{\lambda\eta}$,
+\begin{equation}
+  \mathcal H = -l(1+\eta)e^{\eta} + C\,\eta\,e^{\lambda\eta} + d\,e^{\lambda\eta},\qquad
+  C=\frac{l(\lambda+s)}{\Gamma}\qquad(\eta<0).
+\end{equation}
+
+\paragraph{Step 4: jump conditions.} To linear order $\partial_n=\partial_\eta$.
+The conditions \eqref{eq:NEF-jumps} give:
+\begin{itemize}[nosep]
+\item $\jump{h}=0$: $\ -l+d=b$;
+\item flame-speed relation $-\partial_\eta\theta_0(0^-)=-e^{h_f/2}$, i.e.\
+      $1+\varepsilon\Theta'(0)=1+\varepsilon\mathcal H(0)/2$:
+      $\ b=2\Theta'(0)=2(1-\lambda)=1-\Gamma$;
+\item $\jump{\partial_\eta h}=l\,\partial_\eta\theta_0(0^-)$:
+      $\ b\mu-(-2l+C+d\lambda)=l(1-\lambda)$.
+\end{itemize}
+Eliminating $d=b+l$ from the last relation and using $\mu-\lambda=-\Gamma$
+gives $b\,\Gamma = l - C$. With $b=1-\Gamma$ and the value of $C$:
+\[
+ \Gamma^2(1-\Gamma) = l\Gamma - l(\lambda+s) = \frac{l}{2}\,(\Gamma-1-2s).
+\]
+\begin{keybox}[NEF dispersion relation (thermo-diffusive model)]
+\begin{equation}
+  2\Gamma^2(\Gamma-1) + l\,(\Gamma-1-2s) = 0,\qquad \Gamma=\sqrt{1+4s+4k^2},
+  \quad\mathrm{Re}\,\Gamma>1 .
+  \label{eq:NEF-dispersion}
+\end{equation}
+\end{keybox}
+This is the classical result of Sivashinsky \cite{Sivashinsky1977CST}.
+Numerically it is convenient to regard \eqref{eq:NEF-dispersion} as the cubic
+$2\Gamma^3-(2+l/2)\Gamma^2+l\Gamma+l(2k^2-\tfrac12)=0$ for $\Gamma$, and then
+$s=(\Gamma^2-1-4k^2)/4$ (function \texttt{growth\_rate} in
+\texttt{instability.py}).
+
+\paragraph{Long waves: cellular instability.} For $k\to0$, $s=\order{k^2}$:
+$\Gamma-1 = 2(s+k^2)+\dots$ and \eqref{eq:NEF-dispersion} gives
+\begin{equation}
+  s = -\left(1+\frac{l}{2}\right)k^2 - 4k^4+\dots
+  \label{eq:longwave}
+\end{equation}
+\begin{predictq}
+For $l=-4$, use \eqref{eq:longwave} to predict the band of unstable
+wavenumbers and the fastest-growing wavenumber. Then check against
+\cref{fig:dispersion}. Do you trust the long-wave formula here?
+\tcblower
+\eqref{eq:longwave} gives $s=k^2-4k^4$: unstable for $0<k<1/2$, maximum
+at $k=1/(2\sqrt2)=0.354$ with $s=1/16$. The exact relation gives the same
+cut-off $k_c=0.5$ but a maximum at $k=0.30$ with $s=0.028$: the long-wave
+expansion is only accurate close to threshold ($l\to-2$), and $l=-4$ is not
+close.
+\end{predictq}
+
+(the $k^4$ coefficient is that at $l=-2$, which we verified numerically).
+Planar flames are unstable to long cellular disturbances when $l<l_C=-2$:
+mixtures with sufficiently small Lewis number (lean hydrogen, rich heavy
+hydrocarbons) form \emph{cellular flames}. The Markstein number
+\eqref{eq:markstein-TD} is the coefficient of $-k^2$.
+
+\paragraph{Pulsating instability.} For $k=0$, \eqref{eq:NEF-dispersion} with
+$s=(\Gamma^2-1)/4$ factorises as
+$(\Gamma-1)\bigl[4\Gamma^2-l\Gamma+l\bigr]=0$. The root $\Gamma=1$ ($s=0$) is
+the translation mode. The other roots $\Gamma = [l\pm\sqrt{l^2-16l}]/8$ are
+complex for $0<l<16$, and the corresponding $s$ is purely imaginary when
+$\mathrm{Re}(\Gamma^2)=1$, i.e.\ when $l^2-8l-32=0$:
+\begin{equation}
+  l_P = 4\bigl(1+\sqrt{3}\bigr)\approx 10.93 .
+\end{equation}
+For $l>l_P$ the flame undergoes an oscillatory (Hopf) instability --
+\emph{pulsating} planar flames, or travelling waves in 2D. In practice
+$l_P$ is reached only for large $\Le$ and $\beta$ (e.g.\ in solid
+combustion, where $\Le=\infty$) or with heat losses, which lower $l_P$
+(Joulin and Clavin \cite{JoulinClavin1979}).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/dispersion.pdf}
+\caption{Growth rate $\mathrm{Re}\,s(k)$ from \eqref{eq:NEF-dispersion}
+(program \texttt{instability.py}). Left: cellular instability for $l<-2$
+with a band of unstable wavenumbers $0<k<k_c$. Right: oscillatory branch;
+at $l=l_P\approx10.93$ the $k\to0$ mode becomes neutrally stable with
+non-zero frequency.}
+\label{fig:dispersion}
+\end{figure}
+
+\subsection{Nonlinear development: the Sivashinsky equation}
+Close to the threshold, $l=-2-\delta$ with $0<\delta\ll1$, the unstable band
+is $k=\order{\delta^{1/2}}$ and $s=\order{\delta^2}$. A weakly nonlinear
+expansion with $x\sim\delta^{-1/2}$, $t\sim\delta^{-2}$ and front
+displacement $f=\order{\delta}$ yields (Sivashinsky \cite{Sivashinsky1977AA})
+\begin{equation}
+  f_t + \tfrac12 f_y^2 = \Bigl(1+\frac{l}{2}\Bigr) f_{yy} - 4 f_{yyyy},
+  \label{eq:KS}
+\end{equation}
+the Kuramoto--Sivashinsky equation. The nonlinear term
+$\frac12 f_y^2$ expresses the kinematic (Huygens) increase of the burning
+rate of an inclined front, $\sqrt{1+f_y^2}\approx 1+\frac12 f_y^2$. Linearising
+\eqref{eq:KS} recovers \eqref{eq:longwave}. \Cref{fig:ks} shows a pseudo-spectral
+(ETDRK4) solution for $l=-4$: the front breaks into cells that continuously
+split and merge -- spatio-temporal chaos -- and the mean propagation speed
+increases by $\langle\frac12f_y^2\rangle$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/ks.pdf}
+\caption{Space--time diagram of a cellular flame front governed by
+\eqref{eq:KS} with $l=-4$ on a periodic domain of length $60\pi$
+(program \texttt{instability.py}).}
+\label{fig:ks}
+\end{figure}
+
+%=====================================================================
+\section{Numerical solution of the premixed flame problems}
+\label{sec:pm-numerics}
+
+\subsection{Truncated domain and boundary conditions}
+\eqref{eq:pf-theta}--\eqref{eq:pf-bc} is posed on
+$x\in[-L_1,L_2]$, with $L_1,L_2$ several preheat lengths:
+\begin{equation}
+  \theta(-L_1)=0,\quad y(-L_1)=1,\qquad \theta'(L_2)=y'(L_2)=0.
+\end{equation}
+The upstream decay is $e^{Ux}$ for $\theta$ and $e^{\Le Ux}$ for $y$; for
+$\Le<1$ the latter is slower and $L_1$ must be larger. With heat losses the
+burnt gas cools over a length $U/\kappa$, which can be long; we then use a
+stretched grid (see below) and $L_2=\order{10^2}$.
+
+\subsection{Discretisation}
+The reaction zone has thickness $\order{\beta^{-1}}$ while the domain has
+length $\order{10^2}$: a \emph{non-uniform grid} is essential. We use a grid
+with spacing $h_{\min}$ near the pinning point growing geometrically by a
+ratio $r\approx1.02$--$1.03$ (function \texttt{stretched\_grid}). On a
+non-uniform grid with $h_-=x_i-x_{i-1}$, $h_+=x_{i+1}-x_i$, second-order
+three-point formulas are
+\begin{align}
+  u'_i &\approx -\frac{h_+}{h_-(h_-+h_+)}u_{i-1} + \frac{h_+-h_-}{h_-h_+}u_i
+          + \frac{h_-}{h_+(h_-+h_+)}u_{i+1},\\
+  u''_i &\approx \frac{2}{h_-(h_-+h_+)}u_{i-1} - \frac{2}{h_-h_+}u_i
+          + \frac{2}{h_+(h_-+h_+)}u_{i+1}.
+\end{align}
+A rule of thumb: at least 10--20 points across the reaction zone,
+i.e.\ $h_{\min}\lesssim 0.1/\beta$.
+
+\subsection{The discrete nonlinear system and Newton's method}
+\label{sec:pm-newton}
+The unknown vector is $\vect{X}=(\theta_1,\dots,\theta_N,y_1,\dots,y_N,U)$
+($2N+1$ unknowns). The residual $\vect{F}(\vect{X})$ collects the $2N-4$
+discrete interior equations, the four boundary conditions and the pinning
+condition \eqref{eq:pin}. Newton's method,
+\begin{equation}
+  \vect{J}(\vect{X}^{(m)})\,\delta\vect{X} = -\vect{F}(\vect{X}^{(m)}),\qquad
+  \vect{X}^{(m+1)} = \vect{X}^{(m)}+\lambda_m\delta\vect{X},
+\end{equation}
+with damping $\lambda_m\in(0,1]$ chosen by a simple line search, converges
+quadratically from a reasonable initial guess. The Jacobian is sparse with
+the block structure
+\begin{equation}
+  \vect J=\begin{pmatrix}
+    \mathsf{D}_2-U\mathsf{D}_1+\mathrm{diag}(\omega_\theta)-\kappa\mathsf I & \mathrm{diag}(\omega_y) & -\mathsf{D}_1\vect\theta\\
+    -\mathrm{diag}(\omega_\theta) & \Le^{-1}\mathsf{D}_2-U\mathsf{D}_1-\mathrm{diag}(\omega_y) & -\mathsf{D}_1\vect y\\
+    \vect e_{\text{pin}}^T & 0 & 0
+  \end{pmatrix},
+\end{equation}
+where $\omega_\theta=\partial\omega/\partial\theta=\omega\beta/(1+\alpha(\theta-1))^2$
+and $\omega_y=\omega/y$; the last column is the derivative with respect to
+the eigenvalue $U$ and the last row the pinning condition. This
+\emph{bordered} sparse system is solved by a sparse direct LU factorisation.
+
+\begin{algobox}[Algorithm: computing a planar flame and its speed]
+\begin{enumerate}[nosep]
+\item Choose $\beta,\Le,\alpha$; build the stretched grid and the matrices
+      $\mathsf{D}_1,\mathsf{D}_2$.
+\item Initial guess from the asymptotic solution
+      \eqref{eq:outer-solution} with $U=1$.
+\item Newton iterations on $\vect F(\vect X)=0$ until $\|\vect F\|_\infty<10^{-9}$.
+\item \emph{Continuation}: change a parameter ($\beta$, $\Le$, $\kappa$) by a
+      small step and use the previous solution as initial guess.
+\item Check grid independence by halving $h_{\min}$ and by doubling
+      $L_1,L_2$.
+\end{enumerate}
+\end{algobox}
+
+\subsection{Going round turning points: switching the unknown}
+Near the extinction point of \cref{fig:pm-heatloss} the curve $U(\kappa)$ has
+a vertical tangent: $\partial\vect F/\partial\kappa$ becomes linearly dependent
+on the columns of the Jacobian and Newton's method in $\kappa$-continuation
+fails. Two cures:
+\begin{itemize}[nosep]
+\item \textbf{Parameter switching} (used here): since $\kappa(U)$ is
+      single-valued, prescribe $U$ and treat $\kappa$ as the unknown.
+      In the Jacobian the last column becomes $\partial\vect F/\partial\kappa
+      =(-\vect\theta,\vect 0)^T$. Both branches and the turning point are then
+      obtained trivially.
+\item \textbf{Pseudo-arclength continuation} (Keller \cite{Keller1977}): augment the
+      system with $\dot{\vect X}_0\cdot(\vect X-\vect X_0)+\dot\kappa_0(\kappa-\kappa_0)-\Delta s=0$,
+      which is regular at folds (\cref{app:numerics}).
+\end{itemize}
+
+\subsection{Time-dependent computations}
+The unsteady problem in a fixed frame (or a frame moving with a guessed speed)
+is integrated by the method of lines: after spatial discretisation,
+$\dot{\vect\theta}=\vect F_\theta(\vect\theta,\vect y)$ is a stiff ODE system
+(stiffness ratio $\sim\beta^2/h_{\min}^2$) requiring implicit integrators
+(BDF of orders 1--5, as in \comsol, or Rosenbrock methods). The flame speed
+is measured by $U(t)=\int\omega\,\dd x$ or by tracking the position of the
+iso-line $\theta=\theta_{\text{pin}}$. Pulsating flames for $l>l_P$ are
+obtained this way.
+
+\subsection{Results and validation}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/premixed_profiles.pdf}
+\caption{Planar flame profiles for $\beta=10$, $\alpha=0.8$ (program
+\texttt{premixed\_1d.py}). The fuel profile is steeper for $\Le=2$ and
+smoother for $\Le=0.5$ ($y\sim1-e^{\Le Ux}$); the reaction zone is thin.}
+\label{fig:pm-profiles}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/premixed_U_beta.pdf}
+\caption{Numerical planar flame speed $U$ versus $\beta$ for three Lewis
+numbers ($\alpha=0.8$), converging to the asymptotic value $U=1$ with
+$\order{\beta^{-1}}$ corrections.}
+\label{fig:pm-U-beta}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Numerical flame speed (program \texttt{premixed\_1d.py},
+$\alpha=0.8$). The product $\beta(1-U)$ is nearly constant, confirming the
+$\order{\beta^{-1}}$ correction.}
+\label{tab:pm-U}
+\begin{tabular}{ccccccc}
+\toprule
+ & \multicolumn{2}{c}{$\Le=0.5$} & \multicolumn{2}{c}{$\Le=1$} & \multicolumn{2}{c}{$\Le=2$}\\
+$\beta$ & $U$ & $\beta(1-U)$ & $U$ & $\beta(1-U)$ & $U$ & $\beta(1-U)$\\
+\midrule
+5  & 0.9324 & 0.34 & 0.8635 & 0.68 & 0.7614 & 1.19\\
+10 & 0.9575 & 0.42 & 0.9173 & 0.83 & 0.8498 & 1.50\\
+20 & 0.9757 & 0.49 & 0.9535 & 0.93 & 0.9130 & 1.74\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{exercise}
+Show that, for $\Le=1$ and $\kappa=0$, $\theta+y\equiv1$ and the problem
+reduces to the single equation $U\theta'=\theta''+\frac{\beta^2}{2}(1-\theta)
+e^{\beta(\theta-1)/(1+\alpha(\theta-1))}$. Write it as a first-order system in
+the phase plane $(\theta,p=\theta')$ and solve for $U$ with a shooting method.
+\end{exercise}
+
+\begin{exercise}
+Using \eqref{eq:NEF-dispersion}, compute numerically the neutral curve $s=0$
+in the $(k,l)$ plane and show that the most unstable wavenumber close to
+threshold is $k_m=\sqrt{-(1+l/2)}/(2\sqrt2)$.
+\end{exercise}
+
+\section*{Socratic practice}
+\addcontentsline{toc}{section}{Socratic practice}
+
+\begin{flawq}
+``Increasing the fuel diffusivity (decreasing $\Le$ at fixed $D_T$) brings
+fuel faster to the reaction zone, so it increases the planar burning speed.''
+\tcblower
+In dimensional terms $\SL^2\propto\Le\,D_T$ \eqref{eq:ZFK-dim}: at fixed $D_T$
+the planar speed \emph{decreases} with fuel diffusivity. The inner analysis
+shows why: $Y=\Le\,\Phi$ -- the fuel concentration in the reaction zone, which
+sets the rate, is proportional to $\Le$. Faster fuel diffusion lowers the
+fuel level needed to carry the same flux. Low-$\Le$ flames are faster only
+where they are curved or stretched (excess enthalpy, $\mathcal M<0$).
+\end{flawq}
+
+\begin{flawq}
+``A premixed flame with $\Le>1$ is stable.''
+\tcblower
+In the thermo-diffusive model it is stable against cellular modes but becomes
+oscillatory for $l>l_P=4(1+\sqrt3)$. With thermal expansion every premixed
+flame is hydrodynamically (Darrieus--Landau) unstable at long wavelengths;
+$\Le>1$ only stabilises shorter waves through a positive Markstein number.
+\end{flawq}
+
+\begin{checkq}
+Explain physically why $\mathcal M=1+l/2<0$ makes a bulge convex towards the
+fresh gas grow.
+\tcblower
+A bulge convex towards the fresh gas is positively stretched. With
+$S_f=\SL-\mathcal L\mathbb K$ and $\mathcal L<0$ it propagates faster than
+the rest of the front, so it advances further: the perturbation grows. For
+$l<-2$ the reactant converges into the bulge faster than heat leaks out of
+it, raising its local temperature (excess enthalpy $h_f>0$).
+\end{checkq}
+
+\begin{codeq}
+\Cref{tab:pm-U} gives $U=0.9173$ at $\beta=10$, $\Le=1$. Assuming
+$\beta(1-U)$ is constant, predict $U$ at $\beta=20$. Then run
+\texttt{python3 premixed\_1d.py adiabatic\_speed\_vs\_beta} and explain the
+difference.
+\tcblower
+Prediction $U=1-0.83/20=0.9585$; the code gives $0.9535$
+($\beta(1-U)=0.93$). The correction is $\order{\beta^{-1}}$ but its
+coefficient still drifts: the $\order{\beta^{-2}}$ terms (with $\alpha=0.8$)
+are not negligible at $\beta=10$.
+\end{codeq}
+
+\begin{codeq}
+In \texttt{premixed\_1d.py}, delete the pinning equation (last row of
+\texttt{F} and \texttt{J}) and keep $U$ as an unknown. What happens, and why?
+Then restore the row but fix $U=1$ (remove the unknown). What happens now?
+\tcblower
+Without the pinning row the system has $2N$ equations for $2N+1$ unknowns: the
+matrix is not square and the solver fails. With $U$ fixed and no pinning, the
+discrete problem has (essentially) no solution for an arbitrary $U$, and near
+a solution the Jacobian is nearly singular because of the translation mode
+$(\theta',y')$: Newton stalls or wanders. Pinning plus unknown $U$ gives the
+non-singular bordered system.
+\end{codeq}
+
+\begin{reviewq}
+(Chapter 1.) Why does keeping $\alpha$ in the exponent help with the
+cold-boundary difficulty?
+\tcblower
+At $\theta=0$ the Arrhenius factor is $e^{-\beta/(1-\alpha)}$ instead of
+$e^{-\beta}$: for $\beta=10$, $\alpha=0.8$, $e^{-50}$ versus $e^{-10}$. The
+spurious reaction in the fresh gas becomes negligible on any reasonable
+domain. (With $\alpha=0$ our heat-loss computations were contaminated by this
+reaction over the long domains needed.)
+\end{reviewq}

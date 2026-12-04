@@ -1,0 +1,408 @@
+\chapter{Partially premixed flames: triple flames and edge flames}
+\label{ch:partial}
+\chaptermark{Partially premixed flames}
+
+\begin{diagq}
+Name the three branches of a triple flame and say where the triple point
+lies and why.
+\tcblower
+Lean premixed, rich premixed, trailing diffusion flame. The triple point lies
+on (near) the stoichiometric line, where the local premixed flame speed is
+largest, so that it leads the structure.
+\end{diagq}
+
+\begin{diagq}
+What does a negative edge-flame speed $U<0$ mean physically?
+\tcblower
+The frozen (extinguished) state invades the burning one: an extinction front
+or failure wave. A hole in a diffusion flame grows rather than heals.
+\end{diagq}
+
+\begin{diagq}
+Why is the edge-flame problem posed in a \emph{strained} mixing layer rather
+than an unstrained one?
+\tcblower
+In a strained layer the frozen profiles \eqref{eq:pp-frozen} are an exact,
+steady solution; in an unstrained layer they thicken with distance, so the
+mixture ahead of the edge depends on the distance from the inlet and the
+speed is not a well-defined property of the flame.
+\end{diagq}
+
+
+%=====================================================================
+\section{Physical description}
+\label{sec:pp-physics}
+
+When fuel and oxidiser are partially mixed before ignition -- in a mixing
+layer, in a stratified charge, at the base of a lifted jet flame -- combustion
+takes the form of a \emph{triple} (or tribrachial) \emph{flame}
+(\cref{fig:triple-sketch}), first observed by Phillips (1965):
+\begin{itemize}[nosep]
+  \item a \textbf{lean premixed branch} on the oxidiser side,
+  \item a \textbf{rich premixed branch} on the fuel side,
+  \item a \textbf{trailing diffusion flame} along the stoichiometric surface,
+        burning the excess fuel of the rich branch with the excess oxygen of
+        the lean branch,
+\end{itemize}
+all meeting at the \textbf{triple point}, which leads the structure and lies
+on the stoichiometric line where the local premixed flame speed is largest.
+When the mixture-fraction gradient is large (thin mixing layer) the premixed
+wings shrink and disappear and the structure becomes an \textbf{edge flame}:
+the propagating end of a diffusion flame (Buckmaster \cite{Buckmaster2002}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0]
+  \fill[blue!6] (-5,0.3) rectangle (5,2.6);
+  \fill[red!6] (-5,-2.6) rectangle (5,-0.3);
+  \node[blue!50!black] at (-3.7,2.2) {fuel-rich};
+  \node[red!50!black] at (-3.7,-2.2) {fuel-lean};
+  \draw[dashed,gray] (-5,0) -- (5,0) node[right,black] {$Z=Z_{st}$};
+  \draw[very thick,orange!90!black] (0,0) .. controls (0.2,1.2) and (1.2,2.0) .. (3.5,2.4);
+  \draw[very thick,orange!90!black] (0,0) .. controls (0.2,-1.2) and (1.2,-2.0) .. (3.5,-2.4);
+  \draw[very thick,red!70!black] (0,0) -- (5,0);
+  \fill (0,0) circle (2pt) node[left] {triple point};
+  \node at (3.2,1.55) {rich premixed};
+  \node at (3.2,-1.55) {lean premixed};
+  \node[red!70!black] at (3.5,0.3) {diffusion flame};
+  \draw[->,thick] (-4.6,0.9) -- (-3.4,0.9) node[midway,above] {$U$};
+  \draw[->] (-1.2,-0.8) -- (-1.2,0.8) node[above] {$y$};
+  \draw[->] (-1.2,-0.8) -- (0.0,-0.8) node[right] {$x$};
+\end{tikzpicture}
+\caption{Triple flame in a mixing layer, in the frame of the triple point; the
+unburnt mixing layer approaches with speed $U$.}
+\label{fig:triple-sketch}
+\end{figure}
+
+\paragraph{Why triple flames matter.} They govern flame spread along
+mixing layers, the stabilisation (lift-off height) of jet flames, the
+re-ignition of locally extinguished turbulent diffusion flames (an
+\emph{ignition front} restores burning, an \emph{extinction front} or
+\emph{failure wave} propagates the extinguished state), and flame
+propagation in stratified engines.
+
+\paragraph{Key physical mechanisms.}
+\begin{enumerate}[nosep]
+\item \emph{Mixture-fraction gradient:} the local flame speed $\SL(Z)$ is
+      maximal near $Z_{st}$; the front curves back where the mixture is
+      off-stoichiometric. The relevant measure is the ratio of flame
+      thickness to the width of the flammable region, which is
+      $\order{\beta\,\dL/L}$ because $\SL$ varies by $\order{1}$ when the
+      flame temperature changes by $\order{\beta^{-1}}$.
+\item \emph{Curvature and strain (stretch):} the curved tip is affected by
+      stretch through the Markstein number, hence by Lewis numbers.
+\item \emph{Heat losses to the trailing diffusion flame} and to the
+      surrounding inert regions.
+\item \emph{Thermal expansion:} flow divergence ahead of the tip slows the
+      approaching gas; the triple flame can propagate faster than $\SL$
+      relative to the far upstream flow, by up to $\sqrt{\rho_u/\rho_b}$.
+\end{enumerate}
+
+%=====================================================================
+\section{Mathematical model: edge flames in a strained mixing layer}
+\label{sec:pp-model}
+
+We use the formulation of Daou and Liñán
+\cite{DaouLinan1998CTM,DaouLinan1998PCI}. The unburnt mixing layer is
+maintained steady by the counterflow $\vu=(0,-ay,az)$: fuel comes from
+$y=+\infty$, oxidiser from $y=-\infty$, and the fluid is stretched in the
+third ($z$) direction. Since the flow has no $x$ component and nothing depends
+on $z$, a front propagating along $x$ is a two-dimensional problem in
+$(x,y)$. In a frame attached to the front, which moves with velocity $-U$
+(i.e.\ $U>0$ for a front advancing towards $x=-\infty$), and with the
+units $\SL^{st}$ and $\dL^{st}=D_T/\SL^{st}$ of the planar stoichiometric
+flame,
+\begin{keybox}[Edge (triple) flame in a strained mixing layer]
+\begin{align}
+  U\pd{\theta}{x} - \epsilon y\pd{\theta}{y} &= \lap\theta + (1+S)\,\omega,\label{eq:pp-theta}\\
+  U\pd{y_F}{x} - \epsilon y\pd{y_F}{y} &= \LeF^{-1}\lap y_F - \omega,\label{eq:pp-yF}\\
+  U\pd{y_O}{x} - \epsilon y\pd{y_O}{y} &= \LeO^{-1}\lap y_O - S\,\omega,\label{eq:pp-yO}\\
+  \omega &= B\,y_F\,y_O\exp\!\left(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\right),
+  \label{eq:pp-omega}
+\end{align}
+with, as $x\to-\infty$, the frozen mixing layer
+\begin{equation}
+  \theta=0,\qquad y_F=\tfrac12\bigl[1+\erf\bigl(y\sqrt{\LeF\epsilon/2}\bigr)\bigr],\qquad
+  y_O = \tfrac12\bigl[1-\erf\bigl(y\sqrt{\LeO\epsilon/2}\bigr)\bigr],
+  \label{eq:pp-frozen}
+\end{equation}
+zero normal derivatives as $x\to+\infty$ (the burning, Burke--Schumann
+diffusion flame) and as $|y|\to\infty$, and the pinning condition
+$\theta(0,0)=\theta_{\text{pin}}$.
+\end{keybox}
+The parameters are $\beta,\alpha,\LeF,\LeO,S$ and the \textbf{reduced strain
+rate} $\epsilon=a\dL/\SL=(\dL/L)^2$, with $L=\sqrt{D_T/a}$ the mixing-layer
+thickness; $\epsilon$ is also the inverse of a Damköhler number. The
+prefactor $B$ is fixed by requiring that the planar stoichiometric flame
+($y_F=y_O=Z_{st}$ upstream) propagate with $U=1$: it is computed numerically
+(for $S=1$, $\beta=8$, $\alpha=0.8$, $B=422.03$) -- this is exactly the
+normalisation that leads to \eqref{eq:Lambda} for one reactant.
+
+\paragraph{Relation with the counterflow diffusion flame.} Far downstream
+\eqref{eq:pp-theta}--\eqref{eq:pp-yO} reduce, with $\eta=y\sqrt\epsilon$, to the
+counterflow problem \eqref{eq:cf-theta}--\eqref{eq:cf-yO} with
+$\Da=B/\epsilon$. The trailing diffusion flame exists only if
+$\Da>\Da_E$, i.e.\ $\epsilon<\epsilon_E=B/\Da_E$. For our parameters
+$\Da_E=1058$ (\cref{fig:scurve}) and $\epsilon_E\approx0.40$.
+
+\paragraph{The eigenvalue $U$.} $U>0$: an \emph{ignition front} (the burning
+state invades the frozen layer); $U<0$: an \emph{extinction front} or
+\emph{failure wave} (the frozen state invades the burning one). $U$ is
+determined as a nonlinear eigenvalue exactly as for the planar flame.
+
+%=====================================================================
+\section{Asymptotic analysis}
+\label{sec:pp-asym}
+
+\begin{predictq}
+For $\epsilon=0.01$ the mixing layer is $10\dL$ thick. With $\beta=8$ and unit
+Lewis numbers, guess the edge speed: $U\approx0.99$, $0.9$ or $0.7$?
+\tcblower
+$U=0.705$ (\cref{fig:edge-U}). The relevant parameter is not $\sqrt\epsilon=0.1$
+but $\beta\sqrt\epsilon=0.8$, because the flame speed drops by a factor $e$
+when $Z$ departs from $Z_{st}$ by only $\order{\beta^{-1}}$.
+\end{predictq}
+
+\subsection{Local premixed flame speed in a stratified mixture}
+\label{sec:SL-Z}
+In a mixture with mixture fraction $Z$, the adiabatic flame temperature is
+the Burke--Schumann value $\theta_{ad}(Z)=Z/Z_{st}$ for $Z<Z_{st}$ (lean) and
+$(1-Z)/(1-Z_{st})$ for $Z>Z_{st}$ (rich). By the ZFK result
+($\SL\propto e^{-E/2R^0\Tad}$) and \eqref{eq:exponent-identity},
+\begin{equation}
+  \frac{\SL(Z)}{\SL^{st}} \simeq
+  \exp\!\left(\frac{\beta}{2}\,\frac{\theta_{ad}(Z)-1}{1+\alpha(\theta_{ad}(Z)-1)}\right)
+  \times(\text{algebraic factors}),
+  \label{eq:SL-Z}
+\end{equation}
+so that $\SL$ decreases by a factor $e$ when $|Z-Z_{st}|$ changes by
+$\order{\beta^{-1}}$. In the mixing layer $Z\simeq Z_{st}+y\sqrt{\epsilon/2\pi}$
+near $y=0$ (for $Z_{st}=1/2$); the flammable region thus has a width
+$\order{(\beta\sqrt\epsilon)^{-1}}$ in units of $\dL$. The natural parameter
+for the triple flame is therefore $\beta\sqrt{\epsilon}=\beta\dL/L$.
+
+\subsection{Weak mixture-fraction gradients: kinematics of the front}
+\label{sec:pp-kinematic}
+When $\beta\sqrt\epsilon\ll1$ the flame is thin compared with the width of
+the flammable region; each element of the premixed branches behaves as a
+planar flame with local speed $\SL(Z)$, corrected by stretch. Describing the
+front by $x=F(y)$ and using the $G$-equation
+$\partial_t G+\vu\cdot\grad G = S_n|\grad G|$ with $G=x-F(y)$, in the frame
+of the front (gas velocity $U$ along $x$, small transverse velocity
+$-\epsilon y$ neglected) a steady front satisfies
+\begin{equation}
+  U = S_n(y)\sqrt{1+F'(y)^2},\qquad S_n = \SL(Z(y)) - \mathcal{L}\,\mathbb{K}.
+  \label{eq:kinematic}
+\end{equation}
+\begin{itemize}[nosep]
+\item \emph{Leading order} ($\mathcal L\mathbb K$ negligible): $F'=0$ at the
+      tip $y=0$ where $\SL$ is maximal, hence $U=\SL^{st}=1$. Away from the
+      tip $F'=\pm\sqrt{U^2/\SL^2-1}$: the premixed wings bend backwards and
+      become nearly parallel to the $x$-axis where $\SL\to0$.
+\item \emph{First correction}: the tip has curvature $\kappa_t=F''(0)$,
+      of order $\beta\sqrt\epsilon$ from \eqref{eq:kinematic}, and is
+      therefore stretched, $\mathbb{K}\approx\kappa_t-\epsilon$
+      (curvature plus the transverse strain $\partial v/\partial y=-\epsilon$).
+      Hence
+      \begin{equation}
+        U = 1 - \mathcal{M}\,\order{\beta\sqrt\epsilon}+\dots,\qquad
+        \mathcal{M}=1+\frac{l}{2}\ \text{(NEF, thermo-diffusive)}.
+      \end{equation}
+      For $\Le\ge1$ ($\mathcal M>0$) the speed decreases with $\epsilon$;
+      for sufficiently small $\Le$ ($\mathcal M<0$) it increases above
+      $\SL^{st}$.
+\end{itemize}
+A careful analysis (Daou and Liñán \cite{DaouLinan1998PCI}) treats the tip
+region with the NEF jump conditions on the scale $(\beta\sqrt\epsilon)^{-1}$.
+
+\subsection{Large strain: edge flames near diffusion-flame extinction}
+As $\epsilon$ increases towards $\epsilon_E$ the premixed wings disappear:
+the edge is the end of a diffusion flame that is itself close to extinction.
+Heat losses from the edge region to the cold frozen layer ahead are no longer
+compensated, and for $\Le=1$ the edge speed becomes \emph{negative} before the
+diffusion flame is extinguished: there is an interval
+$\epsilon_0<\epsilon<\epsilon_E$ in which a burning diffusion flame exists
+but, if locally extinguished, it does not re-ignite -- the hole grows
+(a failure wave). For $\Le<1$ the preferential diffusion of reactants
+towards the curved edge enhances its burning; edge speeds remain positive
+and \emph{flame tubes} or \emph{edge flames can exist beyond $\epsilon_E$}
+(Daou and Liñán \cite{DaouLinan1998CTM}).
+
+\subsection{Effect of thermal expansion}
+\label{sec:pp-expansion}
+With variable density the flow is deflected ahead of the curved tip and
+slows down. In the limit of weak mixture-fraction gradients (Ruetsch,
+Vervisch and Liñán \cite{RuetschVervischLinan1995}) the triple point
+propagates relative to the far upstream gas with
+\begin{equation}
+  U \simeq \SL^{st}\sqrt{\frac{\rho_u}{\rho_b}} .
+  \label{eq:ruetsch}
+\end{equation}
+\emph{Derivation.} Apply Bernoulli's equation along the central streamline
+(inviscid, steady flow; $r=\rho_u/\rho_b$): upstream,
+$p_\infty+\frac12\rho_uU^2 = p_u+\frac12\rho_u\SL^2$, where $\SL$ is the gas
+velocity just ahead of the tip; across the thin flame (Rankine--Hugoniot),
+$p_u+\rho_u\SL^2=p_b+\rho_b(r\SL)^2$; downstream the burnt gas recovers the
+upstream pressure and the velocity $U$ far away,
+$p_b+\frac12\rho_b r^2\SL^2=p_\infty+\frac12\rho_bU^2$. Eliminating $p_u$,
+$p_b$ gives $(1-r)U^2=-r(r-1)\SL^2$, i.e.\ \eqref{eq:ruetsch}.
+
+\begin{checkq}
+Evaluate \eqref{eq:ruetsch} for methane--air ($r=7.4$). Which assumptions of
+the derivation are violated in a real triple flame?
+\tcblower
+$U/\SL^{st}=\sqrt{7.4}=2.72$. The derivation assumes inviscid, steady flow
+along the central streamline, a thin flame, uniform burnt gas far downstream
+and a weak mixture-fraction gradient; diffusion, the finite curvature of the
+tip and the trailing diffusion flame all reduce the speed below this limit.
+\end{checkq}
+
+
+%=====================================================================
+\section{Numerical solution}
+\label{sec:pp-numerics}
+
+\subsection{Discretisation and boundary conditions}
+\eqref{eq:pp-theta}--\eqref{eq:pp-omega} are discretised on
+$[-25,40]\times[-L_y,L_y]$, with $L_y=\max(5\sqrt{2/\epsilon},6)$ (five
+mixing-layer thicknesses), on a tensor-product grid stretched away from the
+origin (minimum spacing $0.05$, growth ratio $1.04$). Derivatives are
+approximated by second-order central differences on the non-uniform grid;
+homogeneous Neumann conditions are imposed with ghost nodes. In matrix form,
+with $\mathsf{D}_{2x},\mathsf{D}_{2y}$ the one-dimensional second-difference
+matrices and the lexicographic ordering $k=jN_x+i$,
+\begin{equation}
+  \lap_h = \mathsf{I}_y\otimes\mathsf{D}_{2x} + \mathsf{D}_{2y}\otimes\mathsf{I}_x,\qquad
+  \partial_{x,h} = \mathsf{I}_y\otimes\mathsf{D}_{1x},\qquad
+  (y\partial_y)_h = \mathrm{diag}(y)\,(\mathsf{D}_{1y}\otimes\mathsf{I}_x).
+\end{equation}
+The upstream boundary carries the frozen profiles \eqref{eq:pp-frozen} as
+Dirichlet data. Note that \eqref{eq:pp-frozen} is an \emph{exact} solution of
+the reaction-free equations; this is the reason for working with the
+strained layer: in an unstrained layer the frozen profiles would thicken
+between the inlet and the flame, making $U$ depend on the domain length.
+
+\subsection{Newton's method for the two-dimensional eigenvalue problem}
+The unknowns are the three fields on $N=N_xN_y$ nodes and $U$
+($3N+1\approx10^5$ unknowns). The Jacobian has the bordered block form
+\begin{equation}
+  \vect J = \begin{pmatrix}
+  \mathsf{A}_{\theta\theta} & (1+S)\,\mathrm{diag}(\omega_{y_F}) & (1+S)\,\mathrm{diag}(\omega_{y_O}) & -\partial_{x,h}\vect\theta\\
+  -\mathrm{diag}(\omega_\theta) & \mathsf{A}_{FF} & -\mathrm{diag}(\omega_{y_O}) & -\partial_{x,h}\vect y_F\\
+  -S\,\mathrm{diag}(\omega_\theta) & -S\,\mathrm{diag}(\omega_{y_F}) & \mathsf{A}_{OO} & -\partial_{x,h}\vect y_O\\
+  \vect e_{\text{pin}}^T & 0 & 0 & 0
+  \end{pmatrix},
+\end{equation}
+with $\mathsf{A}_{mm}=\Le_m^{-1}\lap_h - U\partial_{x,h}+\epsilon(y\partial_y)_h+\text{(reaction derivative)}$.
+It is factorised with a sparse direct solver (SuperLU, or MUMPS/PARDISO in
+\comsol). Each Newton step takes a few seconds; 4--8 steps are needed per
+continuation step.
+
+\begin{algobox}[Algorithm: edge-flame speed versus strain (program \texttt{td2d.py})]
+\begin{enumerate}[nosep]
+\item Calibrate $B$ with a quasi-one-dimensional computation (three grid
+      points in $y$, uniform $y_F=y_O=Z_{st}$ upstream) such that $U=1$.
+\item For the smallest $\epsilon$ start from a $\tanh$-shaped guess
+      connecting the frozen layer to the Burke--Schumann solution.
+\item Increase $\epsilon$ step by step; interpolate the previous solution on
+      the new grid (the grid depends on $\epsilon$) and iterate with Newton.
+\item Stop when no solution with a burning region ($\max\theta>0.6$) is found:
+      this signals the end of the branch (turning point or extinction of
+      the trailing diffusion flame); finer steps or arclength continuation
+      are then required.
+\end{enumerate}
+\end{algobox}
+
+\subsection{Results}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/triple_fields.pdf}
+\caption{Edge flames in a strained mixing layer for $\LeF=\LeO=1$, $\beta=8$,
+$\alpha=0.8$, $S=1$: reaction rate ($\log_{10}\omega/\omega_{\max}$, colours),
+isotherms $\theta=0.1,0.3,\dots,0.9$ (blue) and stoichiometric line (green).
+For $\epsilon=0.02$ the structure is a triple flame with weak premixed wings;
+as $\epsilon$ increases it becomes an edge flame and the speed changes sign
+(program \texttt{td2d.py}).}
+\label{fig:triple-fields}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/edge_U_eps.pdf}
+\caption{Edge-flame propagation speed $U$ versus reduced strain rate
+$\epsilon$. For unit Lewis numbers $U$ decreases monotonically and becomes
+negative (extinction front) for $\epsilon\gtrsim0.18$, well before the
+extinction of the trailing diffusion flame ($\epsilon_E\approx0.40$). For
+$\LeF=\LeO=0.5$ the edge propagates faster than the planar stoichiometric
+flame and $U$ increases with strain.}
+\label{fig:edge-U}
+\end{figure}
+
+\paragraph{Discussion.} The numerical results reproduce the qualitative
+picture of Daou and Liñán \cite{DaouLinan1998CTM}:
+\begin{itemize}[nosep]
+\item even for $\epsilon=0.01$ ($L=10\dL$) the speed is well below unity,
+      $U=0.705$: the parameter controlling the departure from the planar
+      speed is $\beta\sqrt\epsilon$ ($=0.8$ here), not $\sqrt\epsilon$;
+\item for $\Le=1$ there is a range of strain in which a diffusion flame exists
+      but edges retreat ($U<0$): holes in such a flame sheet grow;
+\item for $\Le<1$, $U>1$: the curved edge receives an excess of reactants
+      (positive excess enthalpy, $h_f>0$), in agreement with the sign of
+      the Markstein number $\mathcal M=1+l/2<0$ for $l=\beta(\Le-1)=-4$.
+\end{itemize}
+
+\begin{exercise}
+Using \eqref{eq:kinematic} with $\mathcal L=0$ and
+$\SL=\exp(-c|y|)$, show that the front is $F(y)=\int_0^{|y|}\sqrt{e^{2cs}-1}\,\dd s$
+and that the premixed wings become asymptotically straight lines inclined
+at an angle that tends to $90^\circ$.
+\end{exercise}
+
+\begin{exercise}
+Modify \texttt{td2d.py} to treat an \emph{unstrained} mixing layer of
+thickness $L$ with frozen profile $Z=\frac12(1+\tanh(y/L))$. Show that $U$
+depends on the distance between the inlet and the flame and explain why.
+\end{exercise}
+
+\section*{Socratic practice}
+\addcontentsline{toc}{section}{Socratic practice}
+
+\begin{flawq}
+``To compute triple flames it suffices to impose
+$Z=\frac12(1+\tanh y)$ at the inlet of a long domain without strain; the
+inlet position does not matter.''
+\tcblower
+Without strain the frozen profile is not a solution of the reaction-free
+equations: it thickens by diffusion between the inlet and the flame (over a
+length of order $U L_y^2$). Our first computation did exactly this and the
+mixture was almost uniform by the time it reached the flame, producing a
+nearly planar flame across the whole domain. Use the strained layer (or
+accept a domain-dependent speed).
+\end{flawq}
+
+\begin{checkq}
+For $\LeF=\LeO=0.5$, $\beta=8$, the edge speed exceeds $1$ and increases
+with strain. Relate this to the Markstein number.
+\tcblower
+$l=\beta(\Le-1)=-4$, so $\mathcal M=1+l/2=-1<0$: positively stretched flame
+elements (the curved, strained edge) burn faster than the planar flame.
+Reactants diffuse into the edge faster than heat leaves it: $h_f>0$.
+\end{checkq}
+
+\begin{checkq}
+How is $\epsilon_E\approx0.40$ obtained from the one-dimensional S-curve,
+and why must the edge-flame branch end at or before it?
+\tcblower
+Far downstream the edge-flame problem reduces to the counterflow diffusion
+flame with $\Da=B/\epsilon$; $\epsilon_E=B/\Da_E=422/1058=0.40$. An edge
+connects the frozen state to a burning diffusion flame, which ceases to exist
+for $\epsilon>\epsilon_E$.
+\end{checkq}
+
+\begin{reviewq}
+(Chapter 2.) Compute $l$ for $\Le=0.5$, $\beta=8$ and state whether the
+planar premixed flame is cellularly unstable in NEF theory.
+\tcblower
+$l=-4<-2$: unstable.
+\end{reviewq}

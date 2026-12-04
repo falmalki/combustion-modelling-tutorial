@@ -1,0 +1,544 @@
+\chapter{Foundations: from the conservation laws to the thermo-diffusive model}
+\chaptermark{Foundations}
+\label{ch:foundations}
+
+\begin{diagq}
+A mixture has $T_u=\SI{300}{K}$, $\Tad=\SI{2000}{K}$ and an effective
+activation temperature $E/R^0=\SI{20000}{K}$. Compute $\alpha$ and $\beta$.
+\tcblower
+$\alpha=(\Tad-T_u)/\Tad=1700/2000=0.85$ and
+$\beta=E(\Tad-T_u)/(R^0\Tad^2)=20000\times1700/2000^2=8.5$.
+\end{diagq}
+
+\begin{diagq}
+For the same mixture, by what factor does the Arrhenius factor
+$\exp(-E/R^0T)$ change when the flame temperature drops from \SI{2000}{K} to
+\SI{1900}{K}? What does this tell you about flames?
+\tcblower
+$\exp(-20000/1900+20000/2000)=e^{-0.526}=0.59$: a $5\%$ temperature drop
+reduces the rate by about $40\%$. Equivalently, with $\theta-1=-100/1700$,
+$\beta(\theta-1)/(1+\alpha(\theta-1))=-0.526$. Flames are extremely
+sensitive to their temperature; this sensitivity (large $\beta$) is what
+makes extinction abrupt and what makes asymptotics possible.
+\end{diagq}
+
+\begin{diagq}
+Why can the thermo-diffusive (constant-density) model \emph{not} describe the
+Darrieus--Landau instability, while it does describe cellular flames?
+\tcblower
+Darrieus--Landau is a hydrodynamic mechanism: thermal expansion deflects the
+streamlines at a curved front, which amplifies the curvature. With constant
+density the flow is prescribed and unaffected by the flame, so this
+mechanism is absent ($\sigma_{DL}\propto(r-1)\to0$). Cellular flames are due
+to the competition between heat and reactant diffusion, which the model
+retains.
+\end{diagq}
+
+\begin{diagq}
+With $\LeF=1$ and adiabatic conditions, $\theta+y_F=1$ everywhere. Which
+assumptions does this rely on, and what changes when $\LeF\neq1$?
+\tcblower
+$H=\theta+y_F-1$ satisfies a source-free convection--diffusion equation when
+$\LeF=1$; with $H=0$ upstream and no heat loss or enthalpy flux through the
+boundaries (and $H=0$ initially for unsteady problems), $H\equiv0$. For
+$\LeF\neq1$, $H$ is forced by $(\LeF^{-1}-1)\lap y_F$, which is non-zero
+inside the flame: $H\neq0$ there (the flame temperature differs locally from
+the adiabatic value), even though for a planar adiabatic flame $H\to0$ again
+in the burnt gas.
+\end{diagq}
+
+
+This chapter derives, once and for all, the equations used in the rest of the
+tutorial. We start from the general conservation laws of a reacting gas
+mixture, introduce the one-step irreversible Arrhenius chemistry, write the
+equations in dimensionless form, identify the parameters that control the
+problems (Zeldovich number, heat release, Lewis numbers, Damköhler number) and
+finally derive the \emph{thermo-diffusive} (or \emph{constant-density})
+model, which is the workhorse of combustion theory.
+
+%=====================================================================
+\section{Chemical and physical background}
+\label{sec:chem-background}
+
+\subsection{Global reaction, stoichiometry and equivalence ratio}
+A hydrocarbon fuel burning in air is described globally by
+\begin{equation}
+  \mathrm{F} + s\,\mathrm{O} \longrightarrow (1+s)\,\mathrm{P} + q ,
+  \label{eq:global-reaction}
+\end{equation}
+where $s$ is the \emph{mass} of oxidiser consumed per unit mass of fuel, and
+$q$ is the heat released per unit mass of fuel. For methane,
+$\mathrm{CH_4}+2\mathrm{O_2}\to\mathrm{CO_2}+2\mathrm{H_2O}$, we have
+$s = 2\times 32/16 = 4$ and $q\approx \SI{50}{MJ/kg}$.
+
+A mixture with fuel and oxidiser mass fractions $Y_F$, $Y_O$ is
+\emph{stoichiometric} if $Y_O = sY_F$. The \emph{equivalence ratio}
+\begin{equation}
+  \phi = \frac{s\,Y_{F}}{Y_{O}}
+\end{equation}
+is $\phi<1$ for a \emph{lean} mixture (fuel is the deficient reactant) and
+$\phi>1$ for a \emph{rich} mixture. In premixed flames the deficient reactant
+is completely consumed and controls the heat release; in diffusion flames the
+reactants are separated and $\phi$ is replaced by the stoichiometric
+coefficient
+\begin{equation}
+  S = \frac{s\,Y_{F,F}}{Y_{O,O}},
+  \label{eq:S-def}
+\end{equation}
+where $Y_{F,F}$ and $Y_{O,O}$ are the mass fractions in the fuel and oxidiser
+feed streams. $S$ is the mass of oxidiser stream needed to burn the unit mass
+of fuel stream; for methane--air $S\approx 17.2$.
+
+\subsection{Adiabatic flame temperature}
+If a lean mixture at temperature $T_u$ burns completely and adiabatically at
+constant pressure, energy conservation gives the \emph{adiabatic flame
+temperature}
+\begin{equation}
+  \Tad = T_u + \frac{q\,Y_{F,u}}{c_p} .
+  \label{eq:Tad}
+\end{equation}
+For stoichiometric methane--air $\Tad\approx \SI{2230}{K}$. Because the
+reaction rate depends exponentially on temperature, \emph{small changes in
+the flame temperature produce large changes in the burning rate}: this is the
+single most important fact of combustion theory.
+
+\subsection{Chemical kinetics and the Arrhenius law}
+Real combustion involves hundreds of elementary reactions among tens of
+species (for methane, the GRI-Mech 3.0 mechanism has 53 species and 325
+reactions). An elementary reaction proceeds at a rate given by the law of
+mass action with a rate constant of \emph{Arrhenius} form
+\begin{equation}
+  k(T) = B\,T^{n}\exp\!\left(-\frac{E}{R^0 T}\right),
+  \label{eq:arrhenius}
+\end{equation}
+where $E$ is the activation energy and $R^0$ the universal gas constant.
+The physical interpretation is that only molecular collisions with energy
+exceeding $E$ are effective; the fraction of such collisions is the Boltzmann
+factor $\exp(-E/R^0T)$.
+
+The essential chemistry of hydrocarbon flames contains
+\begin{itemize}[nosep]
+  \item \emph{chain-initiation} reactions creating radicals (H, O, OH);
+  \item \emph{chain-branching} reactions, e.g.\
+        $\mathrm{H}+\mathrm{O_2}\to\mathrm{OH}+\mathrm{O}$, which multiply
+        radicals and have a large activation energy;
+  \item \emph{chain-propagation} and \emph{chain-termination}
+        (recombination) reactions, which are exothermic.
+\end{itemize}
+The competition between branching (strongly temperature dependent) and
+recombination produces an overall behaviour that, for many purposes, is well
+mimicked by a \emph{single overall irreversible step} \eqref{eq:global-reaction}
+with an effective, large activation energy. This is the model adopted
+throughout this tutorial. It captures flame propagation, extinction, ignition,
+stretch and differential-diffusion effects and instabilities, which is why it
+is the model used in most theoretical studies, including the Daou-type
+analyses that we follow.
+
+\begin{physbox}[One-step chemistry: what it can and cannot do]
+\begin{itemize}[nosep]
+\item[\textbf{+}] Reproduces the strong temperature sensitivity of the
+      burning rate, hence extinction and ignition (S-shaped curves), and flame
+      speeds when calibrated.
+\item[\textbf{+}] With non-unity Lewis numbers it reproduces preferential
+      diffusion effects (cellular flames, flame balls, Markstein effects).
+\item[\textbf{--}] Cannot predict flammability limits from first principles,
+      pressure dependence in detail, pollutant formation, or the radical pool
+      dynamics (which require multi-step or reduced mechanisms).
+\end{itemize}
+\end{physbox}
+
+%=====================================================================
+\section{Conservation equations of a reacting gas mixture}
+\label{sec:conservation}
+
+Consider an ideal-gas mixture of $N$ species with density $\rho$, velocity
+$\vu$, pressure $p$, temperature $T$ and mass fractions $Y_i$
+($\sum_i Y_i=1$). Conservation of mass, momentum, species and energy reads
+\begin{align}
+  &\pd{\rho}{t} + \divg(\rho\vu) = 0, \label{eq:mass}\\
+  &\rho\left(\pd{\vu}{t} + \vu\cdot\grad\vu\right) = -\grad p + \divg\vect{\tau} + \rho\vect{g},
+     \label{eq:momentum}\\
+  &\rho\left(\pd{Y_i}{t} + \vu\cdot\grad Y_i\right) = -\divg\vect{j}_i + \dot\omega_i ,
+     \qquad i=1,\dots,N, \label{eq:species}\\
+  &\rho c_p\left(\pd{T}{t} + \vu\cdot\grad T\right) = \divg(\lambda\grad T)
+     - \sum_i \dot\omega_i h_i + \frac{\dd p}{\dd t} + \dots
+     \label{eq:energy}
+\end{align}
+with $\vect\tau$ the viscous stress tensor, $\vect j_i$ the diffusive mass
+flux of species $i$, $\dot\omega_i$ its mass production rate, $h_i$ its
+enthalpy of formation and $\lambda$ the thermal conductivity. The dots in
+\eqref{eq:energy} denote terms that are negligible in low-speed flames
+(viscous heating, radiation, Dufour effect and the enthalpy flux due to
+different heat capacities). The system is closed by the equation of state
+$p=\rho R^0T/\overline{W}$ and constitutive laws for the fluxes. We use
+\emph{Fick's law}
+\begin{equation}
+  \vect{j}_i = -\rho D_i \grad Y_i ,
+\end{equation}
+which is exact for a binary mixture and a good approximation when the
+reactants are dilute in an abundant inert (nitrogen). The \emph{thermal
+diffusivity} is $D_T=\lambda/\rho c_p$ and the \emph{Lewis number} of species
+$i$ is
+\begin{equation}
+  \Le_i = \frac{D_T}{D_i}.
+\end{equation}
+Typical values: $\Le\approx 0.3$ for lean hydrogen--air (H$_2$ is light and
+diffuses fast), $\Le\approx 1$ for methane--air, $\Le\approx 1.8$ for lean
+propane--air.
+
+\subsection{The low-Mach-number approximation}
+\label{sec:lowmach}
+Flame speeds ($\sim\SI{0.1}{}$--$\SI{3}{m/s}$) are tiny compared with the
+speed of sound. Expanding the pressure as
+$p = p_0(t) + \Ma^2\,\pi(\vx,t)+\dots$ where $\Ma$ is the Mach number, one
+finds that acoustic waves decouple: the thermodynamic pressure $p_0$ is
+spatially uniform (and constant in open domains), the equation of state
+becomes $\rho T = \text{const}$ (for constant mean molecular weight) and only
+the dynamic pressure $\pi$ enters the momentum equation. Density variations
+are then due to \emph{thermal expansion}, not to compressibility: across a
+flame $\rho_u/\rho_b = T_b/T_u \approx 5$--$8$.
+
+%=====================================================================
+\section{One-step chemistry}
+\label{sec:onestep}
+
+With the global reaction \eqref{eq:global-reaction} the reaction rate (mass
+of fuel consumed per unit volume per unit time) is taken as
+\begin{equation}
+  \dot\omega = B\,\rho^2 Y_F Y_O \exp\!\left(-\frac{E}{R^0T}\right),
+  \label{eq:omega-dim}
+\end{equation}
+with $\dot\omega_F = -\dot\omega$, $\dot\omega_O = -s\dot\omega$ and heat
+release $q\dot\omega$. For premixed flames with a deficient reactant in large
+excess of the other one (say fuel-lean), $Y_O$ is practically constant and
+\eqref{eq:omega-dim} reduces to first order in $Y_F$.
+
+The species and energy equations become
+\begin{align}
+  \rho\frac{\mathrm{D}Y_F}{\mathrm{D}t} &= \divg(\rho D_F\grad Y_F) - \dot\omega, \label{eq:YF}\\
+  \rho\frac{\mathrm{D}Y_O}{\mathrm{D}t} &= \divg(\rho D_O\grad Y_O) - s\,\dot\omega, \label{eq:YO}\\
+  \rho c_p\frac{\mathrm{D}T}{\mathrm{D}t} &= \divg(\lambda\grad T) + q\,\dot\omega , \label{eq:T}
+\end{align}
+where $\mathrm{D}/\mathrm{D}t = \partial_t + \vu\cdot\grad$ is the material
+derivative.
+
+%=====================================================================
+\section{Non-dimensionalisation and the key parameters}
+\label{sec:nondim}
+
+\subsection{Reduced temperature and mass fractions}
+For a premixed flame with fresh-gas temperature $T_u$ and deficient fuel mass
+fraction $Y_{F,u}$ we introduce
+\begin{equation}
+  \theta = \frac{T-T_u}{\Tad - T_u},\qquad y_F = \frac{Y_F}{Y_{F,u}},\qquad
+  y_O = \frac{Y_O}{Y_{O,u}} ,
+  \label{eq:theta-def}
+\end{equation}
+so that $\theta=0$, $y_F=1$ in the fresh mixture and $\theta=1$, $y_F=0$ in
+the burnt gas of an adiabatic flame with unit Lewis number.
+
+\begin{predictq}
+Before reading on: with $\beta=10$, roughly by what fraction of the total
+temperature rise $\Tad-T_u$ must the temperature fall below $\Tad$ to halve
+the reaction rate? $50\%$, $7\%$ or $0.7\%$?
+\tcblower
+About $7\%$. Near $\theta=1$ the rate behaves like $e^{\beta(\theta-1)}$, so
+halving it requires $\beta(1-\theta)=\ln2$, i.e.\ $1-\theta=0.069$.
+\end{predictq}
+
+\subsection{Zeldovich number and heat-release parameter}
+Writing $T = T_u + (\Tad-T_u)\theta$ in the Arrhenius exponent gives the
+exact identity
+\begin{equation}
+  -\frac{E}{R^0T} = -\frac{E}{R^0\Tad} + \frac{\beta(\theta-1)}{1+\alpha(\theta-1)},
+  \label{eq:exponent-identity}
+\end{equation}
+where
+\begin{equation}
+  \boxed{\;\beta = \frac{E(\Tad-T_u)}{R^0\Tad^2},\qquad
+          \alpha = \frac{\Tad-T_u}{\Tad}\;}
+  \label{eq:beta-alpha}
+\end{equation}
+are the \emph{Zeldovich number} and the \emph{heat-release parameter}
+(sometimes denoted $\gamma$ or $q$). Proof of \eqref{eq:exponent-identity}:
+\[
+ \frac{1}{\Tad}-\frac{1}{T}=\frac{T-\Tad}{T\Tad}
+ =\frac{(\Tad-T_u)(\theta-1)}{\Tad\,[\Tad+(\Tad-T_u)(\theta-1)]}
+ =\frac{\alpha(\theta-1)}{\Tad[1+\alpha(\theta-1)]},
+\]
+and multiplying by $E/R^0$ gives \eqref{eq:exponent-identity} since
+$E\alpha/(R^0\Tad)=\beta$.
+
+Typical values are $\beta\approx 6$--$15$ and $\alpha\approx 0.8$--$0.9$.
+The fact that $\beta$ is large is the basis of activation-energy asymptotics.
+Near $\theta = 1$ the exponent is $\beta(\theta-1)+\order{\alpha\beta(\theta-1)^2}$:
+\emph{the reaction rate decreases by a factor $e$ when the temperature drops
+by a fraction $1/\beta$ of the total temperature rise}. Hence significant
+reaction occurs only where $1-\theta = \order{\beta^{-1}}$, i.e.\ in a thin
+layer near the hottest point.
+
+\subsection{Reference scales of a premixed flame}
+The natural scales are the laminar burning speed $\SL$ and the flame
+thickness
+\begin{equation}
+  \dL = \frac{D_{T}}{\SL},\qquad t_L = \frac{\dL}{\SL}=\frac{D_T}{\SL^2}.
+\end{equation}
+Typical values for stoichiometric methane--air at ambient conditions are
+$\SL\approx\SI{0.4}{m/s}$, $D_T\approx\SI{2.2e-5}{m^2/s}$ (fresh gas),
+$\dL\approx\SI{0.05}{mm}$ and $t_L\approx\SI{0.14}{ms}$. (The ``visible''
+thickness, based on the maximum temperature gradient, is about ten times
+larger: $\delta_T = (T_b-T_u)/|\grad T|_{\max}\approx \SI{0.5}{mm}$.)
+
+\subsection{Damköhler number}
+The Damköhler number compares a flow (or diffusion) time $t_f$ with a chemical
+time $t_c$:
+\begin{equation}
+  \Da = \frac{t_f}{t_c}.
+\end{equation}
+In a counterflow of strain rate $a$, $t_f = a^{-1}$, and $t_c\propto
+[B\rho\exp(-E/R^0\Tad)]^{-1}$. Since $\SL^2/D_T\sim 1/t_c$ (after scaling
+with $\beta$; see \cref{sec:zfk}), a convenient choice in premixed and
+partially premixed problems is
+\begin{equation}
+  \Da = \frac{\SL^2/D_T}{a} = \frac{1}{\epsilon},\qquad
+  \epsilon = \frac{a\,D_T}{\SL^2} = \frac{a\,\dL}{\SL},
+  \label{eq:eps-strain}
+\end{equation}
+the \emph{reduced strain rate} $\epsilon$ used extensively by Daou and Liñán
+\cite{DaouLinan1998CTM,DaouLinan1999}. Equivalently, $\epsilon=(\dL/L)^2$ where
+$L=\sqrt{D_T/a}$ is the thickness of the mixing layer.
+
+\subsection{Dimensionless equations}
+Measuring lengths with $\dL$, time with $t_L$ and velocities with $\SL$ (and
+density with $\rho_u$) one obtains
+\begin{align}
+  \rho\left(\pd{\theta}{t}+\vu\cdot\grad\theta\right) &= \divg(\rho D\grad\theta) + \omega, \label{eq:theta-nd}\\
+  \rho\left(\pd{y_F}{t}+\vu\cdot\grad y_F\right) &= \LeF^{-1}\divg(\rho D\grad y_F) - \omega, \label{eq:yF-nd}\\
+  \omega &= \Lambda\,\rho^{n} y_F\, y_O^{m}\exp\!\left(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\right),
+  \label{eq:omega-nd}
+\end{align}
+where $D=\rho D_T/(\rho_u D_{T,u})$ (often taken $\rho D=1$, i.e.\
+$\lambda\propto T$), and $\Lambda$ is the \emph{reduced burning-rate
+eigenvalue}. Because $\SL$ is not known in advance, $\Lambda$ is not a free
+parameter: it is fixed by the requirement that the planar adiabatic flame
+travel at unit speed. The asymptotic analysis of \cref{sec:zfk} shows that, for
+$\beta\to\infty$,
+\begin{equation}
+  \boxed{\Lambda = \frac{\beta^2}{2\Le}\,\bigl(1+\order{\beta^{-1}}\bigr)}
+  \label{eq:Lambda}
+\end{equation}
+\begin{checkq}
+Why is $\Lambda$ not a free parameter of the problem, whereas $\beta$, $\alpha$
+and $\Le$ are?
+\hint{Which quantity was used to make lengths and speeds dimensionless?}
+\tcblower
+Lengths and speeds are scaled with $\dL=D_T/\SL$ and $\SL$, but $\SL$ is not
+known in advance: it is an output of the problem. The scaling is consistent
+only if the dimensionless planar flame travels with speed $1$, and this
+condition fixes $\Lambda$ (asymptotically $\beta^2/2\Le$). In other words
+$\Lambda$ encodes the unknown chemical time in units of $D_T/\SL^2$.
+\end{checkq}
+
+(for $\rho=D=1$). This normalisation, standard in the papers of Daou and
+co-workers, makes all results directly interpretable in units of $\SL$ and
+$\dL$.
+
+%=====================================================================
+\section{The thermo-diffusive (constant-density) model}
+\label{sec:thermodiffusive}
+
+The full problem couples the hydrodynamics (through thermal expansion) to the
+transport of heat and species. A large class of combustion phenomena --
+flame propagation, extinction, stretch and Lewis-number effects, cellular and
+pulsating instabilities, edge flames -- are \emph{diffusive-thermal} in
+nature and survive if density variations are suppressed. Formally, the
+\emph{thermo-diffusive model} is obtained by the \emph{distinguished limit}
+\begin{equation}
+  \alpha\to 0,\qquad \beta = \order{1}\ \text{or}\ \beta\to\infty
+  \text{ with } \alpha\beta^{\,} \text{ arbitrary},
+\end{equation}
+retaining $\alpha$ only in the Arrhenius exponent, where it multiplies the
+large $\beta$; then $\rho = 1$, transport coefficients are constant and the
+flow $\vu(\vx,t)$ is a \emph{given} incompressible field ($\divg\vu=0$),
+unaffected by the flame:
+\begin{keybox}[Thermo-diffusive model (dimensionless)]
+\begin{align}
+  \pd{\theta}{t} + \vu\cdot\grad\theta &= \lap\theta + \omega, \label{eq:TD-theta}\\
+  \pd{y_F}{t} + \vu\cdot\grad y_F &= \LeF^{-1}\lap y_F - \omega, \label{eq:TD-yF}\\
+  \pd{y_O}{t} + \vu\cdot\grad y_O &= \LeO^{-1}\lap y_O - S\,\omega, \label{eq:TD-yO}\\
+  \omega &= \Lambda\,y_F\,y_O\,\exp\!\left(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\right).
+  \label{eq:TD-omega}
+\end{align}
+For a lean premixed flame $y_O\approx 1$ and \eqref{eq:TD-yO} is dropped.
+\end{keybox}
+
+\begin{remark}
+Keeping $\alpha\neq0$ in the exponent is harmless and improves the
+quantitative agreement with full computations: the factor
+$1/(1+\alpha(\theta-1))$ suppresses the ``cold-boundary difficulty''
+(spurious reaction in the fresh gas, $\theta=0$) since
+$\exp(-\beta/(1-\alpha))$ is much smaller than $\exp(-\beta)$. All numerical
+results in this tutorial use $\alpha=0.8$.
+\end{remark}
+
+\begin{physbox}[What is lost in the thermo-diffusive model]
+The Darrieus--Landau (hydrodynamic) instability, flame-generated vorticity,
+flow deflection ahead of curved flames (which increases the propagation speed
+of triple flames by a factor of order $(\rho_u/\rho_b)^{1/2}$), baroclinic
+effects and buoyancy. These are addressed with the variable-density
+formulation in \cref{sec:dl,sec:pp-expansion,sec:comsol-reacting}.
+\end{physbox}
+
+%=====================================================================
+\section{Coupling functions, enthalpy and mixture fraction}
+\label{sec:coupling}
+
+The reaction terms in \eqref{eq:TD-theta}--\eqref{eq:TD-yO} are proportional
+to the same $\omega$, so suitable linear combinations are \emph{conserved
+scalars} (Shvab--Zeldovich coupling functions).
+
+\paragraph{Excess enthalpy.} Adding \eqref{eq:TD-theta} and \eqref{eq:TD-yF}:
+\begin{equation}
+  \pd{H}{t}+\vu\cdot\grad H - \lap H = (\LeF^{-1}-1)\lap y_F,\qquad
+  H = \theta + y_F - 1 .
+  \label{eq:H}
+\end{equation}
+For $\LeF=1$ and adiabatic boundaries with $H=0$ upstream, $H\equiv 0$:
+$\theta + y_F = 1$ everywhere, and the burnt temperature is $\theta_b=1$. For
+$\LeF\neq1$, $H$ is generated wherever $\lap y_F\neq0$, i.e.\ inside the
+flame, and the local flame temperature differs from the adiabatic value.
+Near-equidiffusional flames (NEF) are defined by $\LeF-1 = \order{\beta^{-1}}$,
+i.e.\ $l=\beta(\LeF-1)=\order{1}$, so that $H=\order{\beta^{-1}}$ and its
+effect on the reaction rate, of order $\exp(\beta H)$, is $\order{1}$
+(\cref{sec:nef}).
+
+\paragraph{Mixture fraction.} For diffusion flames, with $S$ as in
+\eqref{eq:S-def} and $\LeF=\LeO=1$,
+\begin{equation}
+  Z = \frac{S y_F - y_O + 1}{S+1}
+  \label{eq:Z-def}
+\end{equation}
+satisfies the reaction-free equation $\partial_t Z + \vu\cdot\grad Z = \lap
+Z$, equals $1$ in the fuel stream and $0$ in the oxidiser stream, and the
+stoichiometric value ($Sy_F = y_O$) is
+\begin{equation}
+  Z_{st} = \frac{1}{1+S}.
+  \label{eq:Zst}
+\end{equation}
+\begin{checkq}
+Derive \eqref{eq:Zst} from the definition \eqref{eq:Z-def} and say on which
+side of a methane--air mixing layer ($S\approx17.2$) the flame lies.
+\tcblower
+Stoichiometry means $Sy_F=y_O$; substituting in \eqref{eq:Z-def} gives
+$Z=1/(1+S)$ (in the Burke--Schumann limit $y_F=y_O=0$ at the flame, which
+gives the same value). For methane--air $Z_{st}=1/18.2=0.055$: the flame lies
+very close to the oxidiser stream ($Z=0$), because a large mass of air is
+needed to burn a unit mass of fuel.
+\end{checkq}
+
+Similarly, with $\theta$ normalised so that the Burke--Schumann flame
+temperature is unity (see \cref{sec:burke-schumann}),
+\begin{equation}
+  \theta + (1+S)\,y_F \quad\text{and}\quad \theta + \frac{1+S}{S}\,y_O
+\end{equation}
+are conserved scalars. These relations reduce the diffusion-flame problem in
+the Burke--Schumann limit to the solution of a single linear equation for $Z$.
+
+%=====================================================================
+\section{Physical properties: orders of magnitude}
+\label{sec:properties}
+
+\begin{table}[h!]
+\centering
+\caption{Representative properties of laminar flames at \SI{1}{atm},
+$T_u=\SI{300}{K}$ (approximate values compiled from standard texts
+\cite{Law2006,Williams1985,PoinsotVeynante2005}).}
+\label{tab:properties}
+\begin{tabular}{lcccc}
+\toprule
+ & CH$_4$--air, $\phi=1$ & C$_3$H$_8$--air, $\phi=0.8$ & H$_2$--air, $\phi=0.5$ & H$_2$--air, $\phi=1$\\
+\midrule
+$\SL$ [m/s]          & 0.38 & 0.32 & 0.6 & 2.2 \\
+$\Tad$ [K]           & 2230 & 2000 & 1650 & 2380 \\
+$\alpha=(\Tad-T_u)/\Tad$ & 0.87 & 0.85 & 0.82 & 0.87 \\
+$\beta$ (effective)  & $\approx 10$ & $\approx 12$ & $\approx 6$ & $\approx 5$ \\
+$\Le$ (deficient)    & 0.97 & 1.8 & 0.3 & 1 (approx.)\\
+$\dL=D_T/\SL$ [mm]   & 0.06 & 0.07 & 0.04 & 0.01 \\
+$\rho_u/\rho_b$      & 7.4 & 6.7 & 5.5 & 7.9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{physbox}[Reading the table]
+\begin{itemize}[nosep]
+\item $\alpha\approx 0.85$ shows that thermal expansion is \emph{not} small in
+      reality: the thermo-diffusive model is a qualitative, not quantitative,
+      model -- but it isolates the diffusive-thermal mechanisms cleanly.
+\item $\beta\approx 10$ means the reaction zone is ten times thinner than the
+      preheat zone: the reaction-sheet idealisation is reasonable.
+\item The reduced Lewis number $l=\beta(\Le-1)$ ranges from $\approx -4$
+      (lean H$_2$; cellular flames) to $\approx +10$ (lean heavy hydrocarbons;
+      possible pulsations), illustrating the importance of the NEF
+      theory of \cref{sec:nef}.
+\end{itemize}
+\end{physbox}
+
+%=====================================================================
+\section{Table of symbols}
+\label{sec:symbols}
+\begin{longtable}{p{0.18\textwidth}p{0.75\textwidth}}
+\toprule
+Symbol & Meaning \\ \midrule
+\endhead
+$\theta$ & reduced temperature $(T-T_u)/(\Tad-T_u)$ \\
+$y_F, y_O$ & reduced fuel and oxidiser mass fractions \\
+$\omega$ & dimensionless reaction rate \\
+$\beta$ & Zeldovich number $E(\Tad-T_u)/R^0\Tad^2$ \\
+$\alpha$ & heat-release parameter $(\Tad-T_u)/\Tad$ \\
+$\Le,\ \LeF,\ \LeO$ & Lewis numbers $D_T/D_i$ \\
+$l$ & reduced Lewis number $\beta(\Le-1)$ \\
+$U$ & dimensionless propagation speed (eigenvalue), in units of $\SL$ \\
+$\SL$, $\dL$ & laminar burning speed, flame thickness $D_T/\SL$ \\
+$\Lambda$ & reduced reaction-rate prefactor ($=\beta^2/2\Le$ asymptotically) \\
+$\Da$, $\epsilon$ & Damköhler number, reduced strain rate ($\epsilon=1/\Da$) \\
+$\kappa$, $k$ & heat-loss coefficient and reduced heat loss $k=\beta\kappa$ \\
+$Z$, $Z_{st}$ & mixture fraction and its stoichiometric value \\
+$S$ & stoichiometric coefficient of the feed streams \\
+$H$ & excess enthalpy $\theta+y_F-1$ \\
+$h$ & $\order{1}$ enthalpy perturbation, $H=h/\beta$ (NEF) \\
+$\mathcal{M}$, $\mathcal{L}$ & Markstein number, Markstein length \\
+$\mathbb{K}$ & flame stretch \\
+$\delta$, $\gamma$ & Liñán's reduced Damköhler number and asymmetry parameter \\
+$\Pe$ & Péclet number (flow amplitude $\times$ channel half-width$/D_T$) \\
+$\ell$ & channel half-width in units of $\dL$ \\
+$A$ & dimensionless flow amplitude \\
+$\sigma$ or $s$ & growth rate of perturbations; $k$ also wavenumber where unambiguous \\
+\bottomrule
+\end{longtable}
+
+\section*{Socratic practice}
+\addcontentsline{toc}{section}{Socratic practice}
+
+\begin{flawq}
+``Since $\alpha\approx0.85$ in real flames, the thermo-diffusive model, which
+is the limit $\alpha\to0$, is useless.''
+\tcblower
+The claim confuses quantitative and qualitative validity. The model isolates
+the diffusive-thermal mechanisms (propagation, extinction, stretch,
+differential diffusion, cellular and pulsating instabilities, edge flames),
+which persist with thermal expansion; with $\alpha$ retained in the Arrhenius
+exponent it even gives the right temperature sensitivity. What it misses
+are hydrodynamic effects (Darrieus--Landau, flow deflection), and its
+numbers (thresholds, speeds) shift when expansion is restored.
+\end{flawq}
+
+\begin{flawq}
+``For an adiabatic planar flame with $\LeF=2$ the burnt gas is colder than
+$\Tad$, because the fuel diffuses slowly to the flame.''
+\tcblower
+Integrating the planar equations across the flame gives
+$U[\theta]=\int\omega\,\dd x=U[1-y]$, so $\theta_b=1$ for \emph{any} $\Le$.
+Lewis-number effects change the temperature locally inside the flame (and the
+reaction-zone temperature of curved or stretched flames), not the final
+adiabatic temperature of a planar flame.
+\end{flawq}

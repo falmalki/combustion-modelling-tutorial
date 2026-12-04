@@ -1,0 +1,8 @@
+__pycache__/
+*.aux
+*.log
+*.out
+*.toc
+*.records
+*.synctex.gz
+solutions/*.tex

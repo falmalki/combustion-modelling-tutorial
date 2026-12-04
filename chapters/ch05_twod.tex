@@ -1,0 +1,388 @@
+\chapter{Two-dimensional problems}
+\label{ch:twod}
+
+\begin{diagq}
+A premixed flame propagates in a channel against a Poiseuille flow. Give
+the global relation between the burning speed $S_T$, the propagation speed $U$
+relative to the walls and the mean flow speed $\bar u$.
+\tcblower
+$S_T=U+\bar u$; integrating the fuel equation, $S_T$ also equals the mean
+consumption rate per unit cross-section (see \eqref{eq:ST}).
+\end{diagq}
+
+\begin{diagq}
+What is Taylor dispersion, and when does it apply?
+\tcblower
+The enhancement of axial mixing in a sheared flow: transverse diffusion
+samples the velocity profile, giving an effective axial diffusivity
+$D(1+\gamma\Pe^2)$. It applies when the transverse diffusion time $h^2/D$ is
+short compared with the time for the flow to change the axial profile, i.e.\
+when the axial scale is much larger than $h$ (and than $h\Pe$).
+\end{diagq}
+
+\begin{diagq}
+In the thin-flame limit $\ell\to\infty$, what is the burning speed of a
+flame in a Poiseuille flow with $A>0$, and why is it larger than $1$?
+\tcblower
+$S_T=1+\frac23A$: the flame is stretched out by the flow, its area per unit
+cross-section increases, and each element still burns at $\SL$.
+\end{diagq}
+
+
+The triple flames of \cref{ch:partial} were already two-dimensional. This
+chapter treats further two-dimensional problems that are prototypes of
+research in the field: premixed flames in channel (Poiseuille) flows, the
+thick-flame limit with Taylor dispersion, two-dimensional diffusion flames
+(the Burke--Schumann slot burner), and time-dependent cellular flames. We also
+collect the numerical techniques specific to two dimensions.
+
+%=====================================================================
+\section{Premixed flames in a Poiseuille flow}
+\label{sec:poiseuille}
+
+\subsection{Formulation}
+Following Daou and Matalon \cite{DaouMatalon2001,DaouMatalon2002}, consider a
+premixed flame propagating in a channel of half-width $h$ against (or with) a
+plane Poiseuille flow of amplitude $u_0$. In the thermo-diffusive model, with
+units $\SL$, $\dL$, the channel occupies $0<y<\ell$ (symmetry at $y=0$,
+wall at $y=\ell=h/\dL$), and the flow is
+\begin{equation}
+  u(y) = A\left(1-\frac{y^2}{\ell^2}\right),\qquad A=\frac{u_0}{\SL},\qquad
+  \bar u = \frac{2}{3}A ,
+\end{equation}
+directed from the unburnt towards the burnt gas when $A>0$. In the frame of
+the flame, which moves with velocity $-U$ relative to the walls,
+\begin{keybox}[Premixed flame in a channel]
+\begin{align}
+  (U+u(y))\,\pd{\theta}{x} &= \lap\theta + \omega,\\
+  (U+u(y))\,\pd{y_F}{x} &= \Le^{-1}\lap y_F - \omega,\qquad
+  \omega=\frac{\beta^2}{2\Le}\,y_F\,e^{\beta(\theta-1)/(1+\alpha(\theta-1))},\\
+  x\to-\infty:\ &\theta=0,\ y_F=1;\qquad x\to\infty:\ \partial_x=0;\qquad
+  y=0:\ \partial_y\theta=\partial_yy_F=0;\\
+  y=\ell:\ &\partial_yy_F=0\ \text{ and }\ \partial_y\theta=0\ \text{(adiabatic) or } \theta=0\ \text{(isothermal)}.
+\end{align}
+\end{keybox}
+Integrating the fuel equation over the domain gives the \emph{effective
+burning speed}
+\begin{equation}
+  S_T \equiv \frac{1}{\ell}\int_0^\ell\!\!\int_{-\infty}^{\infty}\omega\,\dd x\,\dd y
+     = U+\bar u ,
+  \label{eq:ST}
+\end{equation}
+the propagation speed relative to the mean flow, equal to the mean
+consumption rate per unit cross-section. Parameters: $\ell$, $A$ (or the
+Péclet number $\Pe=A\ell=u_0h/D_T$), $\Le$, $\beta$, $\alpha$.
+
+\subsection{Limits}
+\begin{itemize}[nosep]
+\item \textbf{Thin flames} ($\ell\to\infty$, $A$ fixed): the flame is a
+      surface $x=F(y)$ moving with normal speed $1$ relative to the gas, so
+      $U+u(y)=\sqrt{1+F'^2}$. Since the front meets the adiabatic wall at
+      right angles, $F'(\ell)=0$ and $U=1-u(\ell)=1$ for $A>0$; for $A<0$ the
+      point of zero slope is the axis and $U=1-A$. Thus
+      $S_T = 1+\frac23A$ ($A>0$), $S_T=1+\frac13|A|$ ($A<0$): the flame
+      wrinkled by the flow burns faster because its area is larger
+      (Damköhler's first hypothesis). The approach to this limit is slow and
+      non-uniform near the walls.
+\item \textbf{Thick flames} ($\ell\to0$, $\Pe$ fixed): the flow enhances
+      transport through Taylor dispersion (\cref{sec:taylor}).
+\end{itemize}
+
+\subsection{Numerical results for $\ell=5$}
+\Cref{fig:poiseuille-wide} shows $U$ and $S_T$ versus $A$ for $\ell=5$ and
+$\Le=1$, and the shapes of the reaction zones. For $A>0$ the flame is
+elongated in the direction of the flow (``tulip'' shape relative to the
+fresh gas is reversed for $A<0$); $U$ becomes negative for $A\gtrsim2$: the
+flame is blown downstream although its burning speed $S_T$ increases.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/poiseuille_wide.pdf}
+\caption{Premixed flame in a channel of half-width $\ell=5$ ($\Le=1$,
+$\beta=10$, $\alpha=0.8$, adiabatic walls). Left: propagation speed $U$
+relative to the wall and burning speed $S_T=U+\bar u$ versus $A$. Right:
+contours $\omega=\omega_{\max}/2$ (mirrored about the axis) for $A=5$, $0$,
+$-3$ (program \texttt{td2d.py}).}
+\label{fig:poiseuille-wide}
+\end{figure}
+
+%=====================================================================
+\section{The thick-flame limit and Taylor dispersion}
+\label{sec:taylor}
+
+\subsection{Derivation of the averaged equations}
+Let $\ell\to0$ with $\Pe=A\ell$ fixed. The axial scale of the flame is
+$\order{1}$, the transverse scale $\ell$. Write $Y=y/\ell$ and expand
+\begin{equation}
+  \theta = \theta_0(x) + \ell\,\theta_1(x,Y)+\ell^2\theta_2(x,Y)+\dots
+\end{equation}
+The equation $(U+u)\theta_x = \theta_{xx}+\ell^{-2}\theta_{YY}+\omega$ with
+$u=(\Pe/\ell)(1-Y^2)$:
+\begin{itemize}[nosep]
+\item $\order{\ell^{-2}}$: $\theta_{0,YY}=0$, so $\theta_0=\theta_0(x)$;
+\item $\order{\ell^{-1}}$: write $U+u=S_T+u'$ with $S_T=U+\bar u=\order{1}$
+      (the flame speed relative to the mean flow) and
+      $u'=(\Pe/\ell)(\tfrac13-Y^2)$; then $u'\theta_{0,x}=\ell^{-1}\theta_{1,YY}$,
+      i.e.\ $\theta_{1,YY}=\Pe\,(\tfrac13-Y^2)\,\theta_{0,x}$,
+      whose solution with $\theta_{1,Y}=0$ at $Y=0,1$ is
+      $\theta_1 = \Pe\,g(Y)\,\theta_{0,x}$ with
+      \begin{equation}
+        g(Y) = \frac{Y^2}{6}-\frac{Y^4}{12}+\text{const};
+      \end{equation}
+\item $\order{1}$: averaging over $Y\in(0,1)$ (solvability condition for
+      $\theta_2$), with $\langle\cdot\rangle=\int_0^1\cdot\,\dd Y$, the
+      contribution of $u'\theta_{1,x}\,\ell = \Pe^2(\tfrac13-Y^2)g(Y)\,\theta_{0,xx}$
+      gives
+      \begin{equation}
+        S_T\,\theta_{0,x} = (1+\gamma\Pe^2)\,\theta_{0,xx}+\langle\omega\rangle,\qquad
+        \gamma = -\Bigl\langle\Bigl(\tfrac13-Y^2\Bigr)\,g(Y)\Bigr\rangle ,
+      \end{equation}
+      where $S_T=U+\bar u$.
+\end{itemize}
+Evaluating the integral,
+\[
+ \Bigl\langle\Bigl(\tfrac13-Y^2\Bigr)\Bigl(\tfrac{Y^2}{6}-\tfrac{Y^4}{12}\Bigr)\Bigr\rangle
+ = \frac{1}{54}-\frac{1}{180}-\frac{1}{30}+\frac{1}{84} = -\frac{8}{945},
+\]
+(the constant in $g$ does not contribute since $\langle\frac13-Y^2\rangle=0$),
+so that
+\begin{equation}
+  \boxed{\gamma=\frac{8}{945}}
+\end{equation}
+which is Taylor's classical result \cite{Taylor1953} for a plane channel
+($D_{\text{eff}} = D[1+\frac{2}{105}(\bar u h/D)^2]$ in terms of the mean
+velocity, since $\bar u = \frac23u_0$). The fuel equation gives the same
+result with $\Pe$ replaced by $\Le\Pe$ (the Péclet number based on $D_F$):
+\begin{keybox}[Thick-flame (Taylor-dispersion) model]
+\begin{align}
+  S_T\,\theta_{0}' &= (1+\gamma\Pe^2)\,\theta_{0}'' + \omega_0,\\
+  S_T\,y_{0}' &= \Le^{-1}(1+\gamma\Le^2\Pe^2)\,y_{0}'' - \omega_0,
+\end{align}
+a planar-flame problem with enhanced, \emph{unequal} effective
+diffusivities.
+\end{keybox}
+
+\begin{predictq}
+For $\Le=2$, does the burning speed in a narrow channel increase with
+$\Pe$? Write down your answer before reading on.
+\tcblower
+Not at first. It decreases to about $0.94$ near $\Pe\approx6$ and only then
+increases (\cref{fig:poiseuille-thick}): from \eqref{eq:taylor-ST}
+$S_T\approx1+\gamma\Pe^2(1-\Le^2/2)$ for small $\Pe$, which is negative for
+$\Le>\sqrt2$.
+\end{predictq}
+
+\subsection{The effective burning speed}
+The averaged problem is of the form treated in \cref{sec:zfk} with
+$a=1+\gamma\Pe^2$, $b=\Le^{-1}(1+\gamma\Le^2\Pe^2)$ and
+$\Lambda=\beta^2/2\Le$. From \eqref{eq:ZFK-general}, $S_T^2=a^2/(\Le\,b)$:
+\begin{equation}
+  \boxed{\frac{S_T}{\SL} = \frac{1+\gamma\Pe^2}{\sqrt{1+\gamma\Le^2\Pe^2}}} ,
+  \label{eq:taylor-ST}
+\end{equation}
+the result of Daou, Pearce and Al-Malki \cite{DaouPearceAlMalki2018} (see also
+Pearce and Daou \cite{PearceDaou2014} for the effect of thermal expansion).
+More precisely, rescaling $x$ shows that the averaged problem is
+\emph{exactly} the planar flame problem with an effective Lewis number
+\begin{equation}
+  \Le_{\text{eff}} = \frac{a}{b} = \Le\,\frac{1+\gamma\Pe^2}{1+\gamma\Le^2\Pe^2},
+  \qquad S_T = \frac{a}{\sqrt{\Le\, b}}\;U_{1D}(\beta,\Le_{\text{eff}},\alpha),
+  \label{eq:taylor-exact}
+\end{equation}
+which reduces to \eqref{eq:taylor-ST} when $U_{1D}\to1$ ($\beta\to\infty$).
+
+\begin{physbox}[Interpretation: Damköhler's second hypothesis]
+For $\Le=1$, $S_T/\SL=\sqrt{1+\gamma\Pe^2}=\sqrt{D_{\text{eff}}/D}$:
+exactly Damköhler's hypothesis for small-scale turbulence (``the flame speed
+scales as the square root of the effective diffusivity''), here derived
+rigorously for a laminar flow (Daou, Dold and Matalon
+\cite{DaouDoldMatalon2002}). For $\Le\neq1$ the result is different:
+because the flow enhances the diffusivity of the less diffusive quantity
+more strongly, the effective Lewis number tends to $1/\Le$ for large $\Pe$!
+For $\Le>1$, $S_T/\SL$ first \emph{decreases} with $\Pe$ before increasing
+(\cref{fig:poiseuille-thick}).
+\end{physbox}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/poiseuille_thick.pdf}
+\caption{Thick-flame limit: burning speed $S_T/S_T(0)$ versus Péclet number
+for a channel with $\ell=0.1$, $\beta=10$, $\alpha=0.8$ (program
+\texttt{td2d.py}). Symbols: two-dimensional numerical solutions; dashed:
+\eqref{eq:taylor-exact} (Taylor dispersion with the exact finite-$\beta$
+planar speed); solid: the large-$\beta$ formula \eqref{eq:taylor-ST}. For
+$\Le=1$ both coincide and agree with the numerics to within $1\%$.}
+\label{fig:poiseuille-thick}
+\end{figure}
+
+\begin{remark}[A numerical lesson]
+Our first attempt used 9 grid points across the half-channel; it
+overestimated the effective diffusivity at $\Pe=10$ by $40\%$. Indeed the
+cell problem for $g(Y)$ is a quartic whose second-order finite-difference
+approximation on a coarse grid produces an $\order{h^2\Pe^2}$ error in
+$\gamma\Pe^2$. With 41 points the error is below $1\%$. Similarly, the
+axial grid must keep the cell Péclet number $|U+u|\,h_x$ moderate, since
+$|U+u|=\order{A}=\order{\Pe/\ell}$ is large. Always test the transverse
+resolution of a channel computation against Taylor's formula!
+\end{remark}
+
+%=====================================================================
+\section{Hele-Shaw cells and depth-averaged models}
+\label{sec:heleshaw}
+In a Hele-Shaw cell (two plates separated by a gap $2h$ small compared with
+the lateral extent) the same averaging over the gap produces two-dimensional
+\emph{depth-averaged} equations in the plane of the cell. If the flow in the
+plane is $\bar\vu=(\bar u,\bar v)$ (a Darcy flow), the dispersion tensor is
+anisotropic and aligned with the flow; for a uniform flow along $x$,
+\begin{equation}
+  \partial_t\theta + \bar u\,\partial_x\theta = (1+\gamma\Pe^2)\partial_{xx}\theta+\partial_{yy}\theta+\omega,
+\end{equation}
+and similarly for $y_F$ with $\Le$. The anisotropy modifies the
+diffusive-thermal instabilities: the effective Lewis numbers in the
+directions parallel and perpendicular to the flow are different, which
+can stabilise or destabilise cellular modes depending on the orientation
+of the flame relative to the flow. The linear stability analysis follows
+\cref{sec:instab} with the jump conditions written for anisotropic diffusion.
+With thermal expansion, the Darcy law adds the Saffman--Taylor and
+Darrieus--Landau-type hydrodynamic mechanisms.
+
+%=====================================================================
+\section{Two-dimensional diffusion flames: the Burke--Schumann slot burner}
+\label{sec:bs-slot}
+
+Fuel issues from a slot $|y|<a$ into a co-flowing oxidiser stream
+$a<|y|<b$, the whole confined in a duct $|y|<b$ with uniform velocity $u$ (in
+units of $D_T/b$, i.e.\ a Péclet number). With unit Lewis numbers the
+mixture fraction satisfies
+\begin{equation}
+  u\,\pd{Z}{x} = \pd{^2Z}{x^2}+\pd{^2Z}{y^2},\qquad
+  Z(0,y)=\begin{cases}1,&|y|<a\\0,&a<|y|<b\end{cases},\qquad \partial_yZ(x,\pm b)=0 .
+\end{equation}
+Separation of variables gives
+\begin{equation}
+  Z(x,y) = \frac{a}{b} + \sum_{n=1}^\infty \frac{2}{n\pi}\sin\!\frac{n\pi a}{b}\,
+  \cos\!\frac{n\pi y}{b}\;e^{\lambda_n x},\qquad
+  \lambda_n = \frac{u-\sqrt{u^2+4(n\pi/b)^2}}{2}<0,
+  \label{eq:bs-slot}
+\end{equation}
+(for $u\gg1$, $\lambda_n\simeq-(n\pi/b)^2/u$: the classical boundary-layer
+solution of Burke and Schumann, 1928). The flame is the curve
+$Z(x,y)=Z_{st}$; the temperature follows from \eqref{eq:BS}. Two cases:
+\begin{itemize}[nosep]
+\item $a/b<Z_{st}$ (\emph{over-ventilated}): far downstream $Z\to a/b<Z_{st}$;
+      the flame closes on the axis at the height $x_f$ given by
+      $Z(x_f,0)=Z_{st}$;
+\item $a/b>Z_{st}$ (\emph{under-ventilated}): the flame bends outwards and
+      reaches the wall.
+\end{itemize}
+For large $u$ the flame height grows linearly with $u$ (i.e.\ with the
+flow rate), a classical result. Finite-rate effects are studied by solving
+the full two-dimensional problem numerically; the flame then exhibits an
+edge (lifted or attached) at the burner rim -- a triple flame.
+
+%=====================================================================
+\section{Time-dependent problems: cellular and pulsating flames in 2D}
+\label{sec:2d-unsteady}
+
+The diffusive-thermal instabilities of \cref{sec:instab} are best observed by
+integrating the unsteady equations
+\begin{equation}
+  \pd{\theta}{t}+U_0\pd{\theta}{x}=\lap\theta+\omega,\qquad
+  \pd{y_F}{t}+U_0\pd{y_F}{x}=\Le^{-1}\lap y_F-\omega
+\end{equation}
+in a strip $-L_1<x<L_2$, $0<y<L_y$ with periodic (or Neumann) conditions in
+$y$, in a frame moving at the planar speed $U_0$. The initial condition is the
+planar flame plus a small perturbation. The instantaneous burning speed is
+$S(t)=L_y^{-1}\iint\omega\,\dd x\,\dd y$. For $l<-2$ the front develops cells
+whose size is comparable to $2\pi/k_m$ ($k_m$ the most unstable wavenumber),
+which then split and merge (\cref{fig:ks} shows the corresponding behaviour of
+the Sivashinsky equation). For large $l$ one observes pulsating flames or
+travelling waves along the front. Practical guidelines:
+\begin{itemize}[nosep]
+\item choose $L_y$ several times $2\pi/k_m$, and resolve the reaction zone
+      ($h\lesssim0.1/\beta$ near the front);
+\item since the front wanders, either use a long domain or re-centre the
+      solution (moving frame with speed $U(t)$ adjusted to keep
+      $\iint\omega\,x\,\dd x\dd y$ fixed);
+\item use implicit time stepping (BDF2 with adaptive step), as the problem is
+      stiff; the time step is limited by accuracy, not stability.
+\end{itemize}
+
+%=====================================================================
+\section{Numerical methods for two-dimensional flame problems}
+\label{sec:2d-numerics}
+
+\paragraph{Discretisation.} Finite differences on stretched tensor grids (as in
+our codes) are simple and efficient for rectangular domains. Finite volumes
+are conservative and preferred with variable density. Finite elements (as in
+\comsol) handle complex geometries and adaptive meshes; second-order
+(quadratic Lagrange) elements are recommended for the reactive scalars, and
+stabilisation (streamline diffusion) for convection-dominated cases.
+
+\paragraph{Nonlinear solver.} Steady travelling waves are computed by Newton's
+method on the bordered system (fields $+$ eigenvalue $+$ pinning
+condition). For $N\lesssim10^6$ unknowns, sparse direct solvers (SuperLU,
+MUMPS, PARDISO) are robust; beyond that, Newton--Krylov methods (GMRES
+preconditioned by incomplete LU or multigrid) are needed.
+
+\paragraph{Continuation.} Natural-parameter continuation with interpolation
+of the previous solution to the new grid; switching of the unknown
+(prescribe the speed, solve for the parameter) or pseudo-arclength
+continuation at turning points (\cref{app:numerics}).
+
+\paragraph{Verification.} (i) Reproduce the planar flame speed in a
+quasi-one-dimensional configuration; (ii) check global balances such as
+\eqref{eq:ST}; (iii) compare with asymptotic limits (thin and thick flames,
+Taylor dispersion, Burke--Schumann); (iv) refine the grid and enlarge the
+domain until $U$ changes by less than the desired tolerance.
+
+\begin{exercise}
+Derive the Taylor-dispersion coefficient for a circular tube of radius $R$
+with Poiseuille flow $u=u_0(1-r^2/R^2)$ and show that
+$D_{\text{eff}}=D[1+\frac{1}{48}(\bar uR/D)^2]$, i.e.\
+$\gamma=1/192$ in terms of the maximum velocity $u_0=2\bar u$.
+\end{exercise}
+
+\section*{Socratic practice}
+\addcontentsline{toc}{section}{Socratic practice}
+
+\begin{flawq}
+``Nothing varies much across a channel of half-width $0.1\dL$, so 9 grid
+points across it are plenty for the thick-flame computation.''
+\tcblower
+The fields are nearly uniform, but the small transverse deviation multiplied
+by the large velocity $\order{\Pe/\ell}$ produces the $\order{1}$ dispersion.
+The transverse cell problem must be resolved: with 9 points the effective
+diffusivity at $\Pe=10$ came out $2.55$ instead of $1.85$ (a $40\%$ error);
+with 41 points the 2D results agree with Taylor's formula within $1\%$.
+\end{flawq}
+
+\begin{checkq}
+Show that $\Le_{\text{eff}}\to1/\Le$ as $\Pe\to\infty$ and explain the
+physical reason.
+\tcblower
+$\Le_{\text{eff}}=\Le(1+\gamma\Pe^2)/(1+\gamma\Le^2\Pe^2)\to\Le/\Le^2=1/\Le$.
+The dispersive part of the diffusivity is $\propto\Pe_i^2\propto1/D_i$: the
+\emph{less} diffusive quantity is dispersed \emph{more}, which inverts the
+ratio of effective diffusivities.
+\end{checkq}
+
+\begin{codeq}
+Predict $S_T/S_T(0)$ for $\Le=1$, $\Pe=10$, $\ell=0.1$ from Taylor's formula,
+then run \texttt{python3 td2d.py poiseuille\_thick}. What do the 2D results
+show for $\Le=2$ that the large-$\beta$ formula misses?
+\tcblower
+$\sqrt{1+800/945}=1.359$; the code gives $1.368$. For $\Le=2$ the
+large-$\beta$ formula underestimates $S_T$ by up to $12\%$; the finite-$\beta$
+version \eqref{eq:taylor-exact}, which uses the planar speed at
+$\Le_{\text{eff}}$, accounts for most of the difference: $\Le_{\text{eff}}$ falls
+from $2$ towards $0.5$, and at $\beta=10$ the planar speed depends on $\Le$.
+\end{codeq}
+
+\begin{reviewq}
+(Chapter 2.) Which general formula from the ZFK analysis gives the
+thick-flame burning speed directly, and with which values of $a$, $b$?
+\tcblower
+$U^2=2\Lambda a^2/(\beta^2b)$ \eqref{eq:ZFK-general} with
+$a=1+\gamma\Pe^2$, $b=\Le^{-1}(1+\gamma\Le^2\Pe^2)$, $\Lambda=\beta^2/2\Le$.
+\end{reviewq}

@@ -1,0 +1,49 @@
+\chapter{A primer on matched asymptotic expansions}
+\label{app:asymptotics}
+
+\section{A model problem}
+Consider $\varepsilon u''+u'=1$ on $(0,1)$, $u(0)=0$, $u(1)=2$, with
+$0<\varepsilon\ll1$. Setting $\varepsilon=0$ gives the \emph{outer} equation
+$u'=1$, whose solution can satisfy only one boundary condition: the small
+parameter multiplies the highest derivative (a \emph{singular perturbation})
+and a \emph{boundary layer} forms. Here the outer solution satisfying
+$u(1)=2$ is $u^o=x+1$; it fails at $x=0$ where $u^o=1\neq0$.
+
+\paragraph{Inner problem.} Stretch $X=x/\varepsilon$: $u_{XX}+u_X=\varepsilon$,
+so at leading order $u^i=A(1-e^{-X})$ (satisfying $u(0)=0$).
+
+\paragraph{Matching.} The \emph{intermediate} limit (Van Dyke's rule)
+requires $\lim_{X\to\infty}u^i=\lim_{x\to0}u^o$: $A=1$.
+
+\paragraph{Composite expansion.} $u^c=u^o+u^i-(\text{common part})
+=x+1-e^{-x/\varepsilon}$, uniformly valid to $\order{\varepsilon}$.
+
+\section{Application to flames}
+The reaction zone of a flame is an \emph{interior} layer: in the limit
+$\beta\to\infty$ the reaction rate is exponentially small except where
+$1-\theta=\order{\beta^{-1}}$. The procedure of \cref{sec:zfk} is the same as
+above:
+\begin{enumerate}[nosep]
+\item outer problems on both sides of the sheet (reaction negligible),
+\item inner problem in a layer of thickness $\order{\beta^{-1}}$ with
+      stretched coordinate $\xi=\beta x$ and inner variables
+      $\theta=1-\Phi/\beta$, $y=Y/\beta$,
+\item matching, which produces \emph{jump conditions} for the outer
+      problem (the flame-speed relation \eqref{eq:NEF-jumps}).
+\end{enumerate}
+Two features are specific to combustion. First, the inner problem is
+\emph{nonlinear} (Arrhenius term), but it possesses a first integral which
+gives the matching condition explicitly. Second, the outer problems often
+contain the unknown speed $U$ as an eigenvalue, which is determined only by
+the inner analysis. Distinguished limits (NEF: $l=\beta(\Le-1)$ fixed;
+heat loss: $k=\beta\kappa$ fixed; Liñán: $\delta$ fixed) are chosen such that
+the effects of interest appear at the same order as the leading-order
+balance.
+
+\section{Useful integrals}
+\[
+ \int_0^\infty s\,e^{-s}\dd s=1,\qquad
+ \int_{-\infty}^{h}(h-\varphi)e^{\varphi}\dd\varphi=e^{h},\qquad
+ \int_0^\infty e^{-s^2/2}\dd s=\sqrt{\pi/2},\qquad
+ \erfc(z)=\frac{2}{\sqrt\pi}\int_z^\infty e^{-s^2}\dd s .
+\]

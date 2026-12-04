@@ -1,0 +1,73 @@
+\chapter{Numerical methods: details}
+\label{app:numerics}
+
+\section{Newton's method for bordered systems}
+A travelling flame leads to $\vect F(\vect\phi,U)=0$ together with a scalar
+condition $g(\vect\phi)=0$ (pinning). Newton's method solves
+\begin{equation}
+\begin{pmatrix}\vect F_{\vect\phi} & \vect F_U\\ g_{\vect\phi}^T & 0\end{pmatrix}
+\begin{pmatrix}\delta\vect\phi\\ \delta U\end{pmatrix}
+=-\begin{pmatrix}\vect F\\ g\end{pmatrix}.
+\end{equation}
+The \emph{bordered} matrix is non-singular even though $\vect F_{\vect\phi}$
+alone is singular at the solution (its null vector is the translation mode
+$\vect\phi'$): the pinning row removes the translational degeneracy, the
+extra column provides the corresponding degree of freedom. It can be
+factorised directly (as we do) or by block elimination
+(``bordering algorithm''), which re-uses a solver for $\vect F_{\vect\phi}$:
+solve $\vect F_{\vect\phi}\vect a=-\vect F$, $\vect F_{\vect\phi}\vect b=\vect F_U$,
+then $\delta U=-(g+g_{\vect\phi}^T\vect a)/(-g_{\vect\phi}^T\vect b)$ and
+$\delta\vect\phi=\vect a-\vect b\,\delta U$ (with care near singularity).
+
+\paragraph{Damping.} With $\lambda_m=1,\frac12,\frac14,\dots$ accept the first
+step that decreases $\|\vect F\|$ sufficiently
+($\|\vect F(\vect X+\lambda\delta\vect X)\|<(1-\lambda/4)\|\vect F(\vect X)\|$).
+
+\section{Pseudo-arclength continuation}
+To follow $\vect G(\vect X,\mu)=0$ through folds, parametrise by the arclength
+$s$. Given a solution $(\vect X_0,\mu_0)$ and the unit tangent
+$(\dot{\vect X}_0,\dot\mu_0)$, solve for $(\vect X,\mu)$
+\begin{equation}
+  \vect G(\vect X,\mu)=0,\qquad
+  \dot{\vect X}_0\cdot(\vect X-\vect X_0)+\dot\mu_0(\mu-\mu_0)-\Delta s=0,
+\end{equation}
+starting from the predictor $(\vect X_0+\Delta s\dot{\vect X}_0,\mu_0+\Delta s\dot\mu_0)$.
+The augmented Jacobian is non-singular at simple folds (Keller
+\cite{Keller1977}). The tangent is obtained from
+$\vect G_{\vect X}\dot{\vect X}+\vect G_\mu\dot\mu=0$ with normalisation. In
+\comsol\ the same effect is achieved by the parameter-switching trick of
+\cref{sec:comsol-premixed1d,sec:comsol-df}.
+
+\section{Time integration of stiff reaction--diffusion systems}
+After spatial discretisation $\dot{\vect u}=\vect R(\vect u)$ with a Jacobian
+whose eigenvalues range from $\order{1}$ to $\order{h^{-2}}$ and
+$\order{\beta^2}$ (reaction): explicit schemes would require
+$\Delta t\lesssim h^2/2$. Backward differentiation formulas,
+\begin{equation}
+  \text{BDF1: }\ \vect u^{n+1}-\vect u^n=\Delta t\,\vect R(\vect u^{n+1}),\qquad
+  \text{BDF2: }\ \tfrac32\vect u^{n+1}-2\vect u^n+\tfrac12\vect u^{n-1}=\Delta t\,\vect R(\vect u^{n+1}),
+\end{equation}
+are A-stable (orders 1--2) and solved by Newton's method at each step. For
+the Sivashinsky equation we used the exponential time-differencing
+Runge--Kutta scheme ETDRK4 of Cox--Matthews with the contour-integral
+evaluation of Kassam and Trefethen \cite{KassamTrefethen2005}: the stiff
+linear part $\hat L(k)=-(1+l/2)k^2-4k^4$ is integrated exactly.
+
+\section{Discretisation in two dimensions}
+With lexicographic ordering $k=jN_x+i$ and one-dimensional difference matrices,
+\begin{equation}
+  \lap_h=\mathsf I_y\otimes\mathsf D_{2x}+\mathsf D_{2y}\otimes\mathsf I_x,\qquad
+  \partial_x\approx\mathsf I_y\otimes\mathsf D_{1x},\qquad
+  \partial_y\approx\mathsf D_{1y}\otimes\mathsf I_x .
+\end{equation}
+Homogeneous Neumann boundaries use a ghost node $u_{-1}=u_1$, so that the
+boundary row of $\mathsf D_2$ is $(2u_1-2u_0)/h^2$.
+Central differences for convection are stable for steady problems provided
+the cell Péclet number $|v|h/D<2$; otherwise oscillations appear and
+upwinding (first order, diffusive) or stabilised finite elements are needed.
+
+\section{Grid-convergence check}
+For the planar flame ($\beta=10$, $\Le=1$, $\alpha=0.8$) our second-order
+scheme gives $U=0.91729$ with $h_{\min}=0.004$; halving $h_{\min}$ changes the
+fifth digit only. As a rule, compute every reported number on two grids and
+quote the difference as the discretisation error.

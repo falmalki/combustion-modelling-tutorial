@@ -1,0 +1,232 @@
+\chapter{Final mixed assessment}
+\label{ch:assessment}
+
+Attempt this chapter only when every subskill of the skill map is at level 4
+or more. Work without the text, with pencil and paper (and the reference
+codes for the questions marked as such). Questions are deliberately mixed.
+Passing means: every question answered correctly and precisely, and the
+integrative problem solved with a clear argument. Any failure sends you back
+to the corresponding subskill.
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (B2)}]
+Without looking, derive the leading-order flame speed of the planar flame for
+the rate $\Lambda y\,e^{\beta(\theta-1)}$ with heat diffusivity $1$ and fuel
+diffusivity $1/\Le$. State the inner problem and its first integral.
+\tcblower
+Outer: $\theta_0=e^{Ux}$, $y_0=1-e^{\Le Ux}$ ($x<0$); $1$, $0$ ($x>0$). Inner:
+$\xi=\beta x$, $\theta=1-\Phi/\beta$, $y=Y/\beta$, giving
+$\Phi''=(\Lambda/\beta^2)Ye^{-\Phi}$ and $Y=\Le\Phi$ from matching with the
+burnt side. First integral: $\frac12\Phi'^2=(\Lambda\Le/\beta^2)
+[1-(1+\Phi)e^{-\Phi}]$; as $\xi\to-\infty$, $\Phi'\to-U$, so
+$U^2=2\Lambda\Le/\beta^2$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (A1, B4)}]
+A flame has $\beta=12$ and is subject to a volumetric loss $\kappa=0.01$ (in
+units of $\SL^2/D_T$). Is it near extinction? Give $U$.
+\tcblower
+$k=\beta\kappa=0.12<0.184$. Solving $U^2\ln U=-0.12$ on the fast branch
+gives $U\approx0.85$ ($0.85^2\ln0.85=-0.117$): it burns at about $85\%$ of
+the adiabatic speed, not yet close to extinction ($U_E=0.61$).
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (A2, A3)}]
+Explain why the NEF limit is defined by $\beta(\Le-1)=\order{1}$ rather than
+$\Le-1=\order{1}$.
+\tcblower
+With $\Le-1=\order{\beta^{-1}}$ the excess enthalpy is $H=h/\beta$, which
+changes the reaction rate by $e^{\beta H}=e^{h}=\order{1}$: Lewis-number
+effects enter at the same order as the leading-order balance, giving a
+tractable yet non-trivial problem. With $\Le-1=\order{1}$, $H=\order{1}$ would
+change the rate by exponentially large factors and the leading-order problem
+becomes a much harder free-boundary problem.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (B1, B6)}]
+Write the bordered Jacobian of the planar flame problem and explain which
+column and which row make it non-singular.
+\tcblower
+See \cref{sec:pm-newton}: the column $\partial\vect F/\partial U=(-\mathsf D_1\vect\theta,
+-\mathsf D_1\vect y)$ and the pinning row $\vect e_{\text{pin}}^T$. Without
+them $\vect F_{\vect\phi}$ is (nearly) singular because of the translation
+mode; the row removes it and the column adds the corresponding unknown.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (B3)}]
+State the NEF jump conditions and use them to show that a planar adiabatic
+flame has $U=1$ and $h_f=0$.
+\tcblower
+$\jump{\theta_0}=\jump h=0$, $\jump{\partial_n\theta_0}=-e^{h_f/2}$,
+$\jump{\partial_nh}=-l\jump{\partial_n\theta_0}$. Planar: $\theta_0=e^{Ux}$, so
+$\jump{\partial_n\theta_0}=-U$; $h=-l\,U\,x\,e^{Ux}$ (from
+$Uh'-h''=l\theta_0''$) vanishes at the sheet: $h_f=0$, hence $U=1$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (B5)}]
+Show from the NEF dispersion relation that the pulsating threshold is
+$l_P=4(1+\sqrt3)$.
+\tcblower
+For $k=0$, $s=(\Gamma^2-1)/4$ and the relation factorises as
+$(\Gamma-1)(4\Gamma^2-l\Gamma+l)=0$. Complex roots
+$\Gamma=l/8\pm i\sqrt{16l-l^2}/8$; $s$ purely imaginary requires
+$\mathrm{Re}\,\Gamma^2=1$: $(2l^2-16l)/64=1$, i.e.\ $l^2-8l-32=0$, $l=4+4\sqrt3$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (B4)}]
+A spherical flame kernel expands outwards in a mixture with
+$\mathcal M<0$. Is its speed above or below $\SL$, and how does this change
+as it grows?
+\tcblower
+An expanding sphere has positive stretch $\mathbb K=2\dot R/R$. With
+$\mathcal M<0$, $S_f=\SL-\mathcal L\mathbb K>\SL$: it is faster than the
+planar flame, and approaches $\SL$ from above as $R$ grows and the stretch
+decreases. (It is also prone to cellular instability.)
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (C1)}]
+Sketch $\theta(Z)$, $y_F(Z)$, $y_O(Z)$ in the Burke--Schumann limit for
+$S=3$, and give the flame temperature and location for unit Lewis numbers.
+\tcblower
+$Z_{st}=1/4$; $\theta=4Z$ for $Z<1/4$ and $\theta=(1-Z)/(3/4)$ for $Z>1/4$;
+$y_O=1-4Z$ (lean side), $y_F=(Z-1/4)/(3/4)$ (rich side); $\theta_f=1$ at
+$\eta_{st}=\sqrt2\,\erfc^{-1}(1/2)\approx0.67$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (C2, C4)}]
+Explain the hysteresis of the S-curve and how you would compute both turning
+points numerically.
+\tcblower
+For $\Da_E<\Da<\Da_I$ two stable states coexist (frozen and burning), the
+middle branch being unstable: the state depends on history. Numerically:
+temperature-controlled continuation ($\theta(\eta_{st})$ prescribed, $\ln\Da$
+unknown) through the lower bend and middle branch, then $\Da$-controlled
+continuation on the upper branch; $\Da_I$, $\Da_E$ are the extrema of $\Da$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (C3)}]
+In Liñán's equation, what happens to the solution as $\delta\to\infty$ and
+why is there no burning solution for $\delta<\delta_E$?
+\tcblower
+As $\delta\to\infty$ the exponential tends to $1$ and $y\to$ the solution of
+$y''=y^2-\zeta^2$, close to $|\zeta|$: small leakage, equilibrium. As $\delta$
+decreases, leakage and the temperature decrement grow, which reduces the
+rate further (positive feedback through the exponential). The branch folds at
+$\delta_E$; below it the reaction cannot consume the reactants supplied by
+diffusion.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (D1)}]
+Write the edge-flame problem in a strained mixing layer, including the
+upstream profiles for unequal Lewis numbers, and explain the sign convention
+for $U$.
+\tcblower
+See \eqref{eq:pp-theta}--\eqref{eq:pp-frozen}. $U>0$: the edge advances into the
+frozen layer (ignition front); $U<0$: it retreats (extinction front). The
+upstream profiles are $\frac12[1\pm\erf(y\sqrt{\Le_i\epsilon/2})]$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (D2)}]
+Why is $\beta\sqrt\epsilon$, rather than $\sqrt\epsilon$, the parameter that
+measures how far a triple flame is from a planar flame?
+\tcblower
+$\SL$ drops by a factor $e$ when $Z$ departs from $Z_{st}$ by
+$\order{\beta^{-1}}$ (its dependence on the flame temperature is exponential).
+Since $Z-Z_{st}\approx y\sqrt{\epsilon/2\pi}$, the flammable region has width
+$\order{(\beta\sqrt\epsilon)^{-1}}$ in units of $\dL$; the tip curvature, and
+therefore the departure from the planar speed, scales with $\beta\sqrt\epsilon$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (D3)}]
+Give two physical effects that make a real triple flame faster than the
+thermo-diffusive prediction, and one that makes it slower.
+\tcblower
+Faster: thermal expansion (flow deflection ahead of the tip, up to
+$\sqrt{\rho_u/\rho_b}$); preferential diffusion when $\Le<1$ (negative
+Markstein number). Slower: strong mixture-fraction gradients or strain
+(large $\beta\sqrt\epsilon$, approach to diffusion-flame extinction); heat
+losses; $\Le>1$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (E1)}]
+Why does $U$ become negative for $A\gtrsim2$ in the $\ell=5$ channel while
+$S_T$ keeps increasing?
+\tcblower
+$S_T=U+\bar u$ grows (the flame area increases with the flow), but more slowly
+than $\bar u=\frac23A$; once $\bar u>S_T$ the flame is carried downstream
+relative to the walls, $U<0$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (E2)}]
+Derive Taylor's coefficient $\gamma=8/945$ for plane Poiseuille flow based on
+the maximum velocity.
+\tcblower
+Cell problem $g''=\frac13-Y^2$, $g'(0)=g'(1)=0$: $g=Y^2/6-Y^4/12$; then
+$\gamma=-\langle(\frac13-Y^2)g\rangle=-(\frac1{54}-\frac1{180}-\frac1{30}+\frac1{84})
+=8/945$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (E3)}]
+List four independent checks you would apply to a new two-dimensional flame
+computation.
+\tcblower
+Quasi-1D limit recovers the planar speed; global balance (e.g.\
+$S_T=U+\bar u=\iint\omega/\ell$); an asymptotic limit (Taylor dispersion,
+thin-flame limit, Burke--Schumann); grid refinement and domain enlargement
+with $U$ unchanged to the required tolerance (including transverse
+resolution of channel computations).
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (F1)}]
+Give the coefficient-form coefficients for the counterflow diffusion flame
+\eqref{eq:cf-theta}--\eqref{eq:cf-yO}.
+\tcblower
+$c=\mathrm{diag}(1,1/\LeF,1/\LeO)$, $\beta=-x$ for all three, $f=((1+S)\omega,
+-\omega,-S\omega)$.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (F2)}]
+How do you trace the non-adiabatic flame-speed curve through its turning point
+in COMSOL?
+\tcblower
+Make $\kappa$ the unknown of the Global Equation (\texttt{intop1(th)-thpin})
+and sweep $U$ as a parameter downwards from the adiabatic value; $\kappa(U)$ is
+single-valued, so no fold is met.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (F3)}]
+COMSOL converges for $\beta=6$ but fails at $\beta=14$ in one step. Give three
+remedies.
+\tcblower
+Continue in small steps of $\beta$ (auxiliary sweep); refine the mesh in the
+reaction zone (thickness $\propto1/\beta$); use the highly nonlinear Newton
+damping with more iterations; check that the pinning point is inside the
+flame and that the domain is long enough.
+\end{finalq}
+
+\begin{finalq}[title={Assessment Q\thetcbcounter\ (A1, B2, E2, D3): integrative problem}]
+A lean premixed flame with $\Le=1.5$, $\beta=10$ propagates in a narrow
+channel ($\ell=0.1$) against a Poiseuille flow with $\Pe=12$.
+(a) Compute the effective Lewis number and the reduced effective Lewis number
+$l_{\text{eff}}$. (b) Using the large-$\beta$ formula, estimate $S_T$.
+(c) Would you expect the averaged (one-dimensional) flame to be cellularly
+unstable in the direction of the channel? Pulsating? Justify.
+(d) Which effects neglected in (b) would change your answer for a real
+methane--air flame?
+\hint{Treat the averaged problem as a planar flame with diffusivities
+$a$ and $b$.}
+\tcblower
+(a) $\gamma\Pe^2=8\times144/945=1.219$; $\gamma\Le^2\Pe^2=2.743$.
+$\Le_{\text{eff}}=1.5\times2.219/3.743=0.889$, $l_{\text{eff}}=\beta(\Le_{\text{eff}}-1)
+=-1.1$. (b) $S_T=2.219/\sqrt{3.743}=1.15$. (c) $l_{\text{eff}}=-1.1>-2$: no
+cellular instability is predicted for the averaged flame, and
+$l_{\text{eff}}<l_P$: no pulsations. (Without the flow, $l=+5$: stable as
+well; the flow has moved the flame towards, but not past, the cellular
+threshold.) Note also that the averaged model is one-dimensional: transverse
+modes across the narrow channel are strongly damped, so ``cellular'' would
+refer to Hele-Shaw-type configurations with a second, wide direction.
+(d) Thermal expansion (it modifies the flow, the Taylor coefficient and adds
+hydrodynamic instability -- Pearce and Daou), heat losses to the walls (large
+in narrow channels, can quench the flame), finite-$\beta$ corrections
+(\eqref{eq:taylor-exact}), and the dependence of $D_{\text{eff}}$ on
+temperature.
+\end{finalq}

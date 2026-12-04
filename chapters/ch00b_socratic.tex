@@ -1,0 +1,108 @@
+\chapter*{Using this tutorial as a Socratic workbook}
+\addcontentsline{toc}{chapter}{Using this tutorial as a Socratic workbook}
+\label{ch:socratic}
+
+This edition of the tutorial is organised for \emph{learning by answering},
+following the maieutic (Socratic) method: you are asked to predict, explain,
+find flaws and compute \emph{before} you read the explanation. Reading a
+derivation feels like understanding; being able to reproduce it is
+understanding. The text of every chapter is unchanged and serves as the
+reference you return to after attempting each question.
+
+\section*{The question boxes}
+\begin{center}
+\begin{tabular}{p{0.2\textwidth}p{0.72\textwidth}}
+\toprule
+Box & What you do\\ \midrule
+\textbf{Diagnostic} & At the start of a chapter, \emph{before reading it}:
+  3--5 questions, easy to hard, that place your starting level.\\
+\textbf{Predict first} & Commit to a guess (write it down) before reading the
+  section that follows.\\
+\textbf{Checkpoint} & Stop inside a derivation and justify a step yourself.\\
+\textbf{Find the flaw} & A plausible but wrong claim -- several are mistakes
+  actually made while building this tutorial. Say exactly what is wrong.\\
+\textbf{Run it} & Predict a number, then run the reference code (or COMSOL)
+  and explain any discrepancy. Judge the actual output, not what you
+  expected it to be.\\
+\textbf{Review} & Questions on earlier chapters, mixed in later.\\
+\textbf{Assessment} & The final mixed test (\cref{ch:assessment}).\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hints are given for some questions; read them only after a genuine attempt.
+The \emph{student edition} contains no answers. The \emph{instructor
+edition} (built from the same source) collects all answers in a final
+appendix.
+
+\section*{Rules for honest self-assessment}
+\begin{enumerate}[nosep]
+\item A vague or partly correct answer counts as wrong. ``Something to do with
+      diffusion'' is not an answer to ``why does convection drop out of the
+      reaction zone?''.
+\item Raise a level only after succeeding on \emph{two independent} checks,
+      at least one of them from memory (not straight after reading the
+      answer).
+\item If you fail a Review question, lower that subskill's level and revisit
+      it.
+\item Level 5 requires handling an edge case and being able to explain the
+      idea well enough to teach it.
+\end{enumerate}
+
+\section*{Skill map}
+Levels: \textbf{0} unaware $\cdot$ \textbf{1} heard of it $\cdot$
+\textbf{2} can follow along $\cdot$ \textbf{3} can do with help $\cdot$
+\textbf{4} can do independently $\cdot$ \textbf{5} can teach it / handle edge
+cases. The target for completing the course is \textbf{4} in every subskill.
+Recommended order: Branch~B first (it underpins everything else), then A, C,
+D, E, F.
+
+\begin{center}
+\small
+\begin{longtable}{lp{0.52\textwidth}cccccc}
+\toprule
+& Subskill & 0 & 1 & 2 & 3 & 4 & 5\\ \midrule
+\endhead
+\multicolumn{8}{l}{\textbf{A. Foundations} (\cref{ch:foundations})}\\
+A1 & Non-dimensionalisation; meaning and size of $\beta$, $\alpha$ & \lv&\lv&\lv&\lv&\lv&\lv\\
+A2 & Thermo-diffusive model: derivation and limitations & \lv&\lv&\lv&\lv&\lv&\lv\\
+A3 & Coupling functions, excess enthalpy, mixture fraction & \lv&\lv&\lv&\lv&\lv&\lv\\
+\multicolumn{8}{l}{\textbf{B. Premixed flames} (\cref{ch:premixed})}\\
+B1 & Planar flame as a nonlinear eigenvalue problem & \lv&\lv&\lv&\lv&\lv&\lv\\
+B2 & ZFK large-activation-energy asymptotics & \lv&\lv&\lv&\lv&\lv&\lv\\
+B3 & NEF reaction-sheet model and jump conditions & \lv&\lv&\lv&\lv&\lv&\lv\\
+B4 & Heat loss, extinction, stretch and Markstein number & \lv&\lv&\lv&\lv&\lv&\lv\\
+B5 & Diffusive-thermal and hydrodynamic instabilities & \lv&\lv&\lv&\lv&\lv&\lv\\
+B6 & Numerics: discretisation, Newton, pinning, continuation & \lv&\lv&\lv&\lv&\lv&\lv\\
+\multicolumn{8}{l}{\textbf{C. Diffusion flames} (\cref{ch:diffusion})}\\
+C1 & Burke--Schumann limit (unit and non-unity $\Le$) & \lv&\lv&\lv&\lv&\lv&\lv\\
+C2 & S-shaped curve, ignition and extinction & \lv&\lv&\lv&\lv&\lv&\lv\\
+C3 & Liñán's diffusion-flame regime & \lv&\lv&\lv&\lv&\lv&\lv\\
+C4 & Temperature-controlled continuation & \lv&\lv&\lv&\lv&\lv&\lv\\
+\multicolumn{8}{l}{\textbf{D. Partially premixed flames} (\cref{ch:partial})}\\
+D1 & Edge-flame model in a strained mixing layer & \lv&\lv&\lv&\lv&\lv&\lv\\
+D2 & Scalings, $\SL(Z)$, front kinematics & \lv&\lv&\lv&\lv&\lv&\lv\\
+D3 & Edge speeds: sign, Lewis-number and expansion effects & \lv&\lv&\lv&\lv&\lv&\lv\\
+\multicolumn{8}{l}{\textbf{E. Two-dimensional problems} (\cref{ch:twod})}\\
+E1 & Flames in channels (formulation, thin-flame limit) & \lv&\lv&\lv&\lv&\lv&\lv\\
+E2 & Thick-flame limit and Taylor dispersion & \lv&\lv&\lv&\lv&\lv&\lv\\
+E3 & 2D numerics and verification & \lv&\lv&\lv&\lv&\lv&\lv\\
+\multicolumn{8}{l}{\textbf{F. COMSOL} (\cref{ch:comsol})}\\
+F1 & Mapping equations to the Coefficient Form PDE & \lv&\lv&\lv&\lv&\lv&\lv\\
+F2 & Eigenvalues, continuation and turning points in COMSOL & \lv&\lv&\lv&\lv&\lv&\lv\\
+F3 & Meshing, solver settings, troubleshooting & \lv&\lv&\lv&\lv&\lv&\lv\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\section*{Working with an AI Socratic tutor}
+The workbook is designed to be used together with a live Socratic tutoring
+session (for instance the \texttt{socratic-tutor} agent skill). A session
+follows the same rules: a short diagnostic of 3--5 questions asked one at a
+time; the skill map shown in text form after each level change; one question
+per message; no direct answer until two or three attempts have failed, after
+which the idea is explained briefly and immediately re-tested from another
+angle; and unannounced review of earlier subskills. Useful commands during a
+session: \emph{show progress}, \emph{harder}/\emph{easier},
+\emph{just tell me} (for one question only; the relevant section of this
+tutorial then serves as the explanation), \emph{save state} and
+\emph{resume from:} to continue in a later session.

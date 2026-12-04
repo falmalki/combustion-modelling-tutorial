@@ -1,0 +1,502 @@
+\chapter{Solving the models with COMSOL Multiphysics}
+\label{ch:comsol}
+
+\begin{diagq}
+Give the Coefficient Form PDE coefficients $c$, $\beta$ and $f$ for
+$U\theta'=\theta''+\omega$.
+\tcblower
+Rewrite as $-\theta''+U\theta'=\omega$: $c=1$, $\beta=U$, $f=\omega$ (all
+others zero).
+\end{diagq}
+
+\begin{diagq}
+What exactly does the Global Equation \texttt{intop1(th)-thpin} add to the
+discrete system?
+\tcblower
+One unknown ($U$) and one equation (the pinning condition): it turns the
+Jacobian into the bordered matrix of \cref{sec:pm-newton}.
+\end{diagq}
+
+\begin{diagq}
+Why is a direct linear solver recommended for these models?
+\tcblower
+The global-equation row has a zero diagonal entry (it does not contain $U$);
+the system is not diagonally dominant. Direct solvers with pivoting
+(MUMPS, PARDISO) handle it, whereas standard iterative solvers and
+preconditioners fail.
+\end{diagq}
+
+
+This chapter explains how every model of the previous chapters is set up and
+solved in \comsol. We work with the \emph{Mathematics} interfaces
+(\menu{Coefficient Form PDE}, \menu{General Form PDE}, \menu{Global ODEs and
+DAEs}), which accept our dimensionless equations exactly as written, and we
+then show how the full variable-density problem is built with the
+\menu{Laminar Flow}, \menu{Heat Transfer in Fluids} and \menu{Transport of
+Diluted Species} interfaces. Menu names refer to COMSOL~6.x; minor
+differences may exist between versions. The reference Python codes of
+\cref{app:codes} provide independent results against which a COMSOL model
+should be validated (e.g.\ $U=0.91729$ for the planar flame with $\beta=10$,
+$\Le=1$, $\alpha=0.8$).
+
+%=====================================================================
+\section{General workflow and the Coefficient Form PDE}
+\label{sec:comsol-general}
+
+\subsection{The coefficient form}
+The \menu{Coefficient Form PDE} interface solves, for a vector of dependent
+variables $\vect u$,
+\begin{equation}
+  e_a\pd{^2\vect u}{t^2}+d_a\pd{\vect u}{t}
+  +\divg\bigl(-c\grad\vect u-\vect\alpha\vect u+\vect\gamma\bigr)
+  +\vect\beta\cdot\grad\vect u + a\,\vect u = \vect f ,
+  \label{eq:comsol-cf}
+\end{equation}
+with boundary conditions of Dirichlet type ($\vect u=\vect r$) or of flux
+type, $-\vn\cdot(-c\grad\vect u-\vect\alpha\vect u+\vect\gamma)=\vect g-q\vect u$
+(\menu{Flux/Source}; the default \menu{Zero Flux} is $\vect g=q=0$).
+(COMSOL's $\vect\alpha$, $\vect\beta$, $\vect\gamma$ have nothing to do with
+our heat-release parameter, Zeldovich number or Liñán's $\gamma$; we write the
+COMSOL coefficients in sans-serif when ambiguous.)
+
+\begin{keybox}[Dictionary: thermo-diffusive equations $\to$ coefficient form]
+For a field $\phi_m$ obeying
+$\partial_t\phi_m+\vect v\cdot\grad\phi_m=\Le_m^{-1}\lap\phi_m+\text{source}_m$:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+COMSOL coefficient & value \\ \midrule
+$d_a$ & $1$ (time-dependent) or irrelevant (stationary)\\
+$c$ (diffusion) & $\Le_m^{-1}$ (diagonal, one entry per variable) \\
+$\vect\beta$ (convection) & $\vect v$ (e.g.\ $(U,0)$, $(U+u(y),0)$, $(U,-\epsilon y)$, $-x$ in 1D)\\
+$\vect f$ (source) & $\text{source}_m$ (e.g.\ $\omega$, $-\omega$, $-S\omega$)\\
+$e_a$, $a$, $\vect\alpha$, $\vect\gamma$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{keybox}
+
+\subsection{Model set-up common to all models}
+\begin{enumerate}
+\item \menu{Model Wizard} $\to$ space dimension (1D, 2D) $\to$
+      \menu{Mathematics > PDE Interfaces > Coefficient Form PDE}. Set the
+      \emph{number of dependent variables} (2 for $(\theta,y_F)$, 3 for
+      $(\theta,y_F,y_O)$) and their names, e.g.\ \texttt{th yF yO}. Add also
+      \menu{Mathematics > ODE and DAE Interfaces > Global ODEs and DAEs} for
+      the eigenvalue. Choose \menu{Stationary} as the study.
+\item \textbf{Dimensionless units}: in the root node set
+      \menu{Unit System = None}. Otherwise COMSOL will warn about
+      inconsistent units.
+\item \menu{Global Definitions > Parameters}: \texttt{beta 10}, \texttt{alph 0.8},
+      \texttt{Le 1}, \texttt{kappa 0}, \texttt{thpin 0.5}, domain sizes
+      \texttt{L1 25}, \texttt{L2 40}, etc. (Avoid the names \texttt{alpha},
+      \texttt{beta}, \texttt{gamma}, which are not reserved but are easily
+      confused with the coefficients.)
+\item \menu{Component > Definitions > Variables}: the reaction rate
+\begin{verbatim}
+om   beta^2/(2*Le)*max(yF,0)*exp(beta*(th-1)/(1+alph*(th-1)))
+\end{verbatim}
+      The \texttt{max(yF,0)} protects against small negative values of
+      $y_F$ during Newton iterations; one may also cap the exponent,
+      \texttt{exp(min(...,20))}, for robustness.
+\item \menu{Definitions > Component Couplings > Integration}: create
+      \texttt{intop1} with \menu{Geometric entity level = Point}, selecting
+      the pinning point $x=0$. \texttt{intop1(th)} then returns
+      $\theta(0)$. Create \texttt{intop2} over the whole domain for global
+      balances (e.g.\ $\int\omega\,\dd x$).
+\item \textbf{Eigenvalue}: in \menu{Global ODEs and DAEs > Global Equations}
+      enter
+      \begin{center}\begin{tabular}{lll}
+      \toprule Name & $f(u,u_t,u_{tt},t)$ & Initial value\\ \midrule
+      \texttt{U} & \texttt{intop1(th)-thpin} & \texttt{1}\\ \bottomrule
+      \end{tabular}\end{center}
+      This adds one unknown, \texttt{U}, and one equation, the pinning
+      condition \eqref{eq:pin}, to the system. COMSOL solves it fully coupled
+      with the PDE: this is exactly the bordered system of
+      \cref{sec:pm-newton}.
+\item \textbf{Mesh}: see the model-specific sections; always quadratic
+      Lagrange elements (default \menu{Discretization > Lagrange, Quadratic}).
+\item \textbf{Solver}: \menu{Study > Solver Configurations > Stationary Solver >
+      Fully Coupled}: \menu{Nonlinear method = Automatic highly nonlinear
+      (Newton)}, \menu{Maximum number of iterations = 50--100},
+      \menu{Tolerance factor = 1}; \menu{Direct} linear solver (\menu{MUMPS}
+      or \menu{PARDISO}). The Jacobian has a zero diagonal entry in the row of
+      the global equation (it does not contain \texttt{U}); direct solvers with
+      pivoting handle this, iterative solvers do not.
+\item \textbf{Initial values}: in the PDE's \menu{Initial Values} node give the
+      asymptotic solution, e.g.\
+      \texttt{th = if(x<0,exp(x),1)}, \texttt{yF = if(x<0,1-exp(Le*x),0)}.
+\item \textbf{Continuation}: \menu{Stationary > Study Extensions > Auxiliary
+      sweep}, parameter (e.g.\ \texttt{beta}) with a list such as
+      \texttt{range(5,1,20)}, \menu{Run continuation for} that parameter. Each
+      solution is the initial guess for the next.
+\end{enumerate}
+
+%=====================================================================
+\section{Model 1: the planar premixed flame (1D)}
+\label{sec:comsol-premixed1d}
+
+\paragraph{Geometry.} \menu{Interval} with points $-L_1$, $-2$, $2$, $L_2$
+(three domains; the middle one will be finely meshed).
+
+\paragraph{Physics.} Coefficient Form PDE with $\vect u=(\texttt{th},\texttt{yF})$:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Coefficient & \texttt{th} row & \texttt{yF} row\\ \midrule
+$c$ & \texttt{1} & \texttt{1/Le}\\
+$\beta$ & \texttt{U} & \texttt{U}\\
+$f$ & \texttt{om-kappa*th} & \texttt{-om}\\
+\bottomrule
+\end{tabular}
+\end{center}
+($c$, $\beta$ are entered as diagonal matrices; off-diagonal entries zero.)
+Boundary conditions: \menu{Dirichlet Boundary Condition} at $x=-L_1$ with
+$r=(0,1)$; \menu{Zero Flux} at $x=L_2$ (default).
+Global equation for \texttt{U} as in step 6 above.
+
+\paragraph{Mesh.} \menu{Edge} with \menu{Size}: maximum element size
+$0.02$ in the middle domain (about $10/\beta$ elements across the reaction
+zone with quadratic elements), and \menu{Distribution} with geometric
+\menu{Element ratio} $\approx20$ in the outer domains (finer towards the
+flame).
+
+\paragraph{Study.} Stationary with auxiliary sweep in \texttt{beta}
+(\texttt{range(5,1,20)}). \menu{Results > Derived Values > Global
+Evaluation} of \texttt{U}: compare with \cref{tab:pm-U}; e.g.\ $U=0.9173$ at
+$\beta=10$, $\Le=1$. Check the integral relation \eqref{eq:burning-rate} by
+evaluating \texttt{intop2(om)}.
+
+\paragraph{Non-adiabatic flames and the turning point.} Change the global
+equation to the unknown \texttt{kappa} (delete \texttt{kappa} from the
+parameters, name the global variable \texttt{kappa} with the same equation
+\texttt{intop1(th)-thpin}) and make \texttt{U} a parameter swept from
+\texttt{0.995*U0} down to \texttt{0.3*U0}. Use $L_2=600$ and an element ratio
+of $\sim200$ in the burnt-gas domain. The curve $(\beta\kappa/U_0^2,U/U_0)$
+reproduces \cref{fig:pm-heatloss}.
+
+\begin{comsolbox}[Time-dependent planar flames and pulsations]
+Add a \menu{Time Dependent} study with $d_a=1$ for both variables, a long
+domain in the laboratory frame (set $\beta$-coefficient $=0$ and a fresh
+mixture on the right, burnt on the left), and the initial condition
+\texttt{th = if(x<x0,1,exp(-(x-x0)))}. Track the flame with a
+\menu{Global Variable Probe} of \texttt{intop2(om)} (the instantaneous burning
+speed). Solver: BDF, orders 1--2 (\menu{Maximum BDF order = 2} for better
+stability with oscillatory solutions), relative tolerance $10^{-4}$. For
+$\Le=4$, $\beta=10$ ($l=30>l_P$) the burning speed oscillates.
+\end{comsolbox}
+
+%=====================================================================
+\section{Model 2: diffusive-thermal instability in 2D}
+\label{sec:comsol-instab}
+
+\paragraph{Geometry.} Rectangle $[-20,30]\times[0,L_y]$ with
+$L_y=2\pi/k\times n$ for the wavenumbers of interest.
+
+\paragraph{Physics.} Same coefficients as Model~1, now with $d_a=1$ and
+$\vect\beta=(\texttt{U0},0)$, where \texttt{U0} is the numerical planar speed
+(frame moving with the unperturbed flame). Boundary conditions: Dirichlet
+upstream, Zero Flux downstream, and \menu{Periodic Condition} on the lines
+$y=0$ and $y=L_y$ (a destination selection is created automatically).
+
+\paragraph{Initial condition.} The asymptotic planar solution with a
+slightly perturbed front position (alternatively, export the 1D solution of
+Model~1 to a text file and read it through an \menu{Interpolation} function):
+\begin{verbatim}
+th = if(x < xf, exp(x-xf), 1),    xf = 0.05*cos(2*pi*y/Ly)
+yF = if(x < xf, 1-exp(Le*(x-xf)), 0)
+\end{verbatim}
+\paragraph{Growth rate.} Probe the front position at $y=0$ and $y=L_y/2$
+(points where $\theta=0.5$, or the first moment of $\omega$ in $x$ along these
+lines) and fit $\ln|\text{difference}|$ versus $t$: the slope is $\mathrm{Re}\,s(k)$,
+to be compared with \eqref{eq:NEF-dispersion}, \cref{fig:dispersion}
+(remember that finite $\beta$ shifts the thresholds). For $\Le=0.3$,
+$\beta=10$ ($l=-7$) and $L_y=40$ the front develops cells that split and merge.
+
+\paragraph{Mesh and solver.} Mapped mesh, $h_x\approx0.05$ in
+$|x|<3$ and $h_y\approx0.2$; BDF with adaptive time steps, maximum step 0.5.
+
+%=====================================================================
+\section{Model 3: counterflow diffusion flame and the S-curve}
+\label{sec:comsol-df}
+
+\paragraph{Geometry.} Interval $[-8,8]$; add a point at $\eta_{st}$ (for $S=1$,
+$\eta_{st}=0$).
+
+\paragraph{Physics.} Coefficient Form PDE with $(\texttt{th},\texttt{yF},\texttt{yO})$.
+Since \eqref{eq:cf-theta} reads $-\theta''-\eta\theta'=(1+S)\omega$:
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+ & \texttt{th} & \texttt{yF} & \texttt{yO}\\ \midrule
+$c$ & \texttt{1} & \texttt{1/LeF} & \texttt{1/LeO}\\
+$\beta$ & \texttt{-x} & \texttt{-x} & \texttt{-x}\\
+$f$ & \texttt{(1+S)*om} & \texttt{-om} & \texttt{-S*om}\\ \bottomrule
+\end{tabular}
+\end{center}
+with \texttt{om = exp(lnDa)*max(yF,0)*max(yO,0)*exp(beta*(th-1)/(1+alph*(th-1)))}.
+Dirichlet: $(0,1,0)$ at $x=-8$ and $(0,0,1)$ at $x=8$.
+
+\paragraph{Temperature-controlled continuation.} Global equation with unknown
+\texttt{lnDa} and equation \texttt{intop1(th)-thc} (\texttt{intop1} at the
+point $\eta_{st}$); \texttt{thc} is a parameter swept by an auxiliary sweep
+\texttt{10\^{}range(-4,0.1,-1.7) range(0.02,0.01,0.96)}. Initial values:
+frozen profiles \texttt{yF = 0.5*erfc(x/sqrt(2))}, \texttt{yO = 1-yF},
+\texttt{th = 1e-4*exp(-x\^{}2/2)}, \texttt{lnDa = 30}. Plot \texttt{lnDa/log(10)}
+against \texttt{maxop1(th)} (a \menu{Maximum} coupling operator) to obtain
+\cref{fig:scurve}. For the upper branch at large $\Da$, run a second study in
+which \texttt{lnDa} is a swept parameter (disable the Global Equation),
+starting from the last solution of the first study.
+
+\paragraph{Liñán's equation.} One dependent variable \texttt{y} on
+$[-14,14]$, with $c=1$ and source
+\begin{verbatim}
+f = -(y^2-x^2)*exp(-d*(y+gam*x))
+\end{verbatim}
+The conditions $y'(\pm14)=\pm1$ are \menu{Flux/Source} conditions with
+$g=1$ at \emph{both} ends (since $-\vn\cdot(-\grad y)=\vn\cdot\grad y$).
+Global equation: unknown \texttt{d} with \texttt{intop1(y)-y0}, sweep
+\texttt{y0} from $0.9$ upward; $\delta=\texttt{d}^{-3}$.
+
+%=====================================================================
+\section{Model 4: triple and edge flames in a strained mixing layer (2D)}
+\label{sec:comsol-triple}
+
+\paragraph{Calibration of $B$.} Build first a 1D two-reactant planar flame
+(Model~1 with three variables, $y_F=y_O=1/2$ upstream, $f$ as below), compute
+its speed $U$ for a trial value of \texttt{B}, and use $U\propto\sqrt B$ to
+rescale, $B_{\text{new}}=B_{\text{old}}/U^2$; two passes suffice
+($B=422.03$ for $\beta=8$, $\alpha=0.8$, $S=1$).
+
+\paragraph{Geometry.} Rectangle $[-25,40]\times[-L_y,L_y]$ with
+$L_y=5\sqrt{2/\epsilon}$; add an inner rectangle $[-5,15]\times[-3,3]$ for mesh
+refinement, and a point at the origin for pinning.
+
+\paragraph{Physics.} Three dependent variables:
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+ & \texttt{th} & \texttt{yF} & \texttt{yO}\\ \midrule
+$c$ & \texttt{1} & \texttt{1/LeF} & \texttt{1/LeO}\\
+$\vect\beta$ & \texttt{\{U, -eps*y\}} & \texttt{\{U, -eps*y\}} & \texttt{\{U, -eps*y\}}\\
+$f$ & \texttt{(1+S)*om} & \texttt{-om} & \texttt{-S*om}\\ \bottomrule
+\end{tabular}
+\end{center}
+\texttt{om = B*max(yF,0)*max(yO,0)*exp(beta*(th-1)/(1+alph*(th-1)))}.
+Dirichlet at $x=-25$: \texttt{th=0}, \texttt{yF=0.5*(1+erf(y*sqrt(LeF*eps/2)))},
+\texttt{yO=0.5*(1-erf(y*sqrt(LeO*eps/2)))}. Zero Flux elsewhere. Global
+equation \texttt{U}: \texttt{intop1(th)-0.5} with \texttt{intop1} on the
+origin.
+
+\paragraph{Mesh.} \menu{Mapped} mesh with \menu{Distribution}: element size
+$0.05$--$0.08$ in the inner rectangle, geometric growth outside;
+alternatively a \menu{Free Triangular} mesh with \menu{Size > Maximum element
+size} 0.06 in the inner rectangle and activation of \menu{Adaptive mesh
+refinement} in the Stationary study step (error indicator \texttt{om}).
+
+\paragraph{Initial guess and continuation.} Use a tanh blending between the
+frozen layer and the Burke--Schumann state,
+\begin{verbatim}
+s  = 0.5*(1+tanh(x))
+Z  = 0.5*(1+erf(y*sqrt(eps/2)))
+th = s*if(Z<0.5, 2*Z, 2*(1-Z));  yF = (1-s)*Z + s*max(2*Z-1,0);  ...
+\end{verbatim}
+and an auxiliary sweep on \texttt{eps} from $0.01$ upwards. Because the
+geometry depends on \texttt{eps} through $L_y$, either fix $L_y$ at the value
+required by the smallest $\epsilon$ (simplest) or use a parametric sweep with
+\menu{Geometry > Build} and \menu{Initial values: Solution, Use = interpolated}.
+Compare $U(\epsilon)$ with \cref{fig:edge-U}.
+
+\begin{comsolbox}[Plotting the triple-flame structure]
+\menu{2D Plot Group > Surface} of \texttt{log10(om/maxop1(om)+1e-6)} with range
+$[-3,0]$, \menu{Contour} of \texttt{th} (levels 0.1:0.2:0.9) and of
+$Z=(S\,y_F-y_O+1)/(1+S)$ at $Z_{st}$ (valid for unit Lewis numbers).
+\end{comsolbox}
+
+%=====================================================================
+\section{Model 5: premixed flames in channels (2D)}
+\label{sec:comsol-poiseuille}
+
+\paragraph{Geometry and physics.} Rectangle $[-40,60]\times[0,\ell]$, two
+variables, $c=(1,1/\texttt{Le})$, $\vect\beta=(\texttt{U+A*(1-(y/ell)\^{}2)},0)$,
+$f=(\texttt{om},\texttt{-om})$. Zero Flux on $y=0$ (symmetry) and $y=\ell$
+(adiabatic wall) --- or \texttt{th=0} on $y=\ell$ for the isothermal walls of
+Daou and Matalon \cite{DaouMatalon2002}. Global equation for \texttt{U}
+pinned at $(0,0)$.
+
+\paragraph{Burning speed.} \texttt{ST = intop2(om)/ell} (domain integration),
+or \texttt{U+2*A/3}; both must agree --- a useful check of the mesh.
+
+\paragraph{Thick-flame limit.} For $\ell=0.1$, use a mapped mesh with at least
+40 elements across the channel (quadratic elements) and $h_x\le0.02$ near the
+flame; verify \eqref{eq:taylor-ST} for $\Le=1$ (\cref{fig:poiseuille-thick}).
+Sweep \texttt{A} with $\texttt{A}=\texttt{Pe}/\texttt{ell}$ and increase the
+domain length with $\sqrt{1+\gamma\Pe^2}$.
+
+%=====================================================================
+\section{Model 6: variable-density reacting flow}
+\label{sec:comsol-reacting}
+
+To include thermal expansion (Darrieus--Landau instability, flow deflection
+ahead of triple flames, Pearce--Daou channel flames) we solve the low-Mach
+equations. Two routes are available.
+
+\subsection{Route A: dimensionless equations with the Mathematics interfaces}
+In units of $\rho_u$, $\SL$, $\dL$, with $\rho=1/(1+q\theta)$ ($q=\rho_u/\rho_b-1
+=\alpha/(1-\alpha)$) and $\rho D_T$ constant, the steady equations in the
+flame frame are
+\begin{align}
+  \divg(\rho\vu) &= 0,\\
+  \rho\vu\cdot\grad\vu &= -\grad p + \Pr\,\divg\bigl[\grad\vu+\grad\vu^T-\tfrac23(\divg\vu)\mathsf I\bigr],\\
+  \rho\vu\cdot\grad\theta &= \lap\theta+\omega,\qquad
+  \rho\vu\cdot\grad y_F = \Le^{-1}\lap y_F-\omega,
+\end{align}
+with $\omega=\Lambda\,\rho\,y_F\exp[\beta(\theta-1)/(1+\alpha(\theta-1))]$, where
+$\Lambda$ is determined numerically such that the planar flame has unit speed
+(its asymptotic value depends on the assumed temperature dependence of
+$\rho^2D_T$, see \eqref{eq:ZFK-dim}). These can be entered in a
+\menu{General Form PDE} interface (conservative flux $\vect\Gamma$ and source
+$F$ per equation) with dependent variables $(u,v,p,\theta,y_F)$, using
+quadratic elements for $u,v,\theta,y_F$ and linear for $p$ (Taylor--Hood),
+or, more conveniently, with the \menu{Laminar Flow} interface in
+dimensionless form:
+\begin{itemize}[nosep]
+\item \menu{Laminar Flow}: \menu{Compressibility} $=$ \menu{Compressible
+      flow (Ma<0.3)}; \menu{Density} $=$ \menu{User defined}, equal to
+      \texttt{1/(1+q*th)};
+      \menu{Dynamic viscosity}: \texttt{Pr}; inlet velocity
+      $(\texttt{U+u\_in(y)},0)$ with \texttt{U} the global unknown; outlet
+      pressure $0$; walls no slip or slip.
+\item Two Coefficient Form PDEs (or \menu{General Form PDE}) for $\theta$ and
+      $y_F$ with convection coefficient $\vect\beta=\rho\vu=$
+      \texttt{\{rho*u, rho*v\}} and $c=1$, $1/\texttt{Le}$ (using the
+      conservative form $\divg(\rho\vu\theta)$ is equivalent since
+      $\divg(\rho\vu)=0$).
+\end{itemize}
+
+\subsection{Route B: dimensional modelling with physics interfaces}
+\menu{Laminar Flow} $+$ \menu{Heat Transfer in Fluids} $+$
+\menu{Transport of Diluted Species} (or \menu{Transport of Concentrated
+Species}) coupled by the \menu{Nonisothermal Flow} and \menu{Reacting Flow}
+multiphysics nodes (Chemical Reaction Engineering or CFD Module).
+\begin{itemize}[nosep]
+\item Density from the ideal-gas law $\rho=p_0\overline W/(R^0T)$ (built in);
+      $\lambda$, $\mu$, $D_i$ temperature dependent (e.g.\ $\lambda\propto T^{0.7}$).
+\item Reaction: in \menu{Chemistry} define $\mathrm F+s\mathrm O\to\mathrm P$
+      with Arrhenius parameters ($A$, $n$, $E$) or enter the rate directly as
+      a \menu{Reactions} source $-\dot\omega/W_F$ in the species interface and
+      $q\dot\omega$ as a \menu{Heat Source} in Heat Transfer.
+\item Flame frame: inlet velocity $=$ \texttt{U} (global unknown) and a point
+      constraint $T(0,0)=T_{\text{pin}}$; or laboratory frame with a
+      time-dependent study and ignition by a hot spot.
+\item Mesh: the flame thickness is $\sim\SI{0.05}{mm}$; at least 10 quadratic
+      elements across the reaction zone. Use \menu{Adaptive mesh refinement}.
+\item Scaling: set \menu{Manual scaling} of the dependent variables (e.g.\
+      $T\sim\SI{1000}{K}$, $c_F\sim\SI{1}{mol/m^3}$, $u\sim\SI{1}{m/s}$,
+      $p\sim\SI{1}{Pa}$, $U\sim\SI{0.4}{m/s}$) -- essential for convergence.
+\end{itemize}
+
+%=====================================================================
+\section{Scripting: LiveLink for MATLAB and Java}
+\label{sec:comsol-livelink}
+
+Repeated parametric studies are best scripted. The file
+\texttt{comsol/planar\_flame\_livelink.m} (reproduced below) builds Model~1.
+The safest way to obtain the exact API calls for a given COMSOL version is to
+build a model in the GUI and save it with \menu{File > Save As > Model File
+for MATLAB (*.m)} or \menu{Model File for Java}; the generated code can be
+edited and looped over parameters.
+
+\lstinputlisting[style=mat,caption={LiveLink for MATLAB script for the planar
+premixed flame (Model 1).},label={lst:livelink}]{comsol/planar_flame_livelink.m}
+
+%=====================================================================
+\section{Troubleshooting}
+\label{sec:comsol-trouble}
+
+\begin{longtable}{p{0.33\textwidth}p{0.6\textwidth}}
+\toprule
+Symptom & Remedy\\ \midrule
+\endhead
+Newton does not converge from the first parameter value &
+Improve the initial guess (asymptotic solution); start with smaller $\beta$
+(e.g.\ $\beta=4$) and continue; use \menu{Automatic highly nonlinear}
+damping; increase \menu{Maximum number of iterations}.\\
+``Matrix is singular'' &
+The eigenvalue is not tied to an equation (missing global equation or
+pinning point not in the mesh); the pinning point lies in a region where
+$\theta$ is flat ($\theta_{\text{pin}}$ close to $0$ or $1$); use a direct
+solver with pivoting (MUMPS/PARDISO).\\
+Solution converges to the trivial state ($\theta\equiv0$ or $\equiv1$) &
+The pinning condition is not active, or $\theta_{\text{pin}}$ is outside
+$(0,\theta_{\max})$; check \texttt{intop1}.\\
+Continuation stops at a turning point &
+Switch unknown and parameter (\cref{sec:comsol-premixed1d}), or use
+temperature-controlled continuation (\cref{sec:comsol-df}).\\
+Oscillations / negative mass fractions &
+Refine the mesh in the reaction zone; use \texttt{max(yF,0)} in $\omega$;
+enable \menu{Streamline diffusion} for large convection; reduce the
+domain-size-to-element ratio.\\
+Speed depends on the domain size &
+Lengthen the domain (especially upstream for $\Le<1$ and downstream with
+heat losses); in partially premixed problems use a strained layer so that
+the frozen state is exact.\\
+Results depend on the mesh &
+At least 10 quadratic elements in the reaction zone, $h\lesssim0.1/\beta$;
+across channels resolve the Taylor cell problem (\cref{sec:taylor}).\\
+\bottomrule
+\end{longtable}
+
+\section*{Socratic practice}
+\addcontentsline{toc}{section}{Socratic practice}
+
+\begin{predictq}
+You disable the Global Equation and set \texttt{U = 1} as a parameter in
+Model~1. Predict what COMSOL does.
+\tcblower
+For generic $U$ no solution exists, and the Jacobian is (nearly) singular
+because of the translation mode: Newton fails to converge or COMSOL reports a
+singular matrix. If it does converge, the ``solution'' is a spurious one
+(e.g.\ a flame pressed against a boundary).
+\end{predictq}
+
+\begin{checkq}
+In the COMSOL version of Liñán's equation, why is the flux coefficient
+$g=1$ at \emph{both} ends, although $y'=-1$ at the left end and $+1$ at the
+right end?
+\tcblower
+The flux condition is $-\vn\cdot(-c\grad y)=g$, i.e.\ $\vn\cdot\grad y=g$. At
+the right end $\vn=+1$: $y'=g=1$. At the left end $\vn=-1$: $-y'=g$, so
+$y'=-1$ also requires $g=1$.
+\end{checkq}
+
+\begin{flawq}
+``The reaction zone is very thin, so it occupies a negligible part of the
+domain; a uniform mesh with element size $0.2$ is fine.''
+\tcblower
+The reaction zone has thickness $\sim1/\beta=0.1$; an element of size $0.2$
+cannot resolve it, and the computed speed (which depends on the integral of
+$\omega$ over that zone) will be wrong or Newton will fail. Use about ten
+quadratic elements across the reaction zone ($h\lesssim0.02$ for $\beta=10$)
+and coarsen away from it.
+\end{flawq}
+
+\begin{codeq}
+Build Model~1 in COMSOL (GUI or \cref{lst:livelink}) and reproduce $U=0.9173$
+for $\beta=10$, $\Le=1$, $\alpha=0.8$. Then halve the maximum element size in
+the middle domain. By how much should $U$ change?
+\tcblower
+With adequate resolution $U=0.9173$ (Python reference). Refining further
+should change at most the fourth or fifth digit; a larger change means the
+first mesh did not resolve the reaction zone or the domain is too short.
+\end{codeq}
+
+\begin{reviewq}
+(Chapter 3.) How do you implement temperature-controlled continuation in
+COMSOL?
+\tcblower
+Global Equation with unknown \texttt{lnDa} and equation
+\texttt{intop1(th)-thc} (\texttt{intop1} at $\eta_{st}$); sweep the parameter
+\texttt{thc} with an auxiliary sweep; on the upper branch switch to a study in
+which \texttt{lnDa} is a swept parameter.
+\end{reviewq}

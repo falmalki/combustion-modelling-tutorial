@@ -1,0 +1,481 @@
+\chapter{Diffusion (non-premixed) flames}
+\label{ch:diffusion}
+
+\begin{diagq}
+In a methane--air counterflow ($S\approx17.2$), what is $Z_{st}$, and is the
+flame closer to the fuel or to the air stream?
+\tcblower
+$Z_{st}=1/(1+S)\approx0.055$; the flame is close to the air stream.
+\end{diagq}
+
+\begin{diagq}
+In the Burke--Schumann limit, how does the fuel consumption rate per unit
+flame area scale with the strain rate $a$?
+\tcblower
+As $\sqrt a$: the rate equals the diffusive flux $\rho D|\grad Z|/(1-Z_{st})$
+and $|\grad Z|\propto1/L=\sqrt{a/D}$.
+\end{diagq}
+
+\begin{diagq}
+Why does a diffusion flame have no intrinsic propagation speed, unlike a
+premixed flame?
+\tcblower
+It sits where reactants meet in stoichiometric proportion; that position is
+set by the flow and diffusion of the separate streams, not by a balance
+between propagation and flow. There is no fresh combustible mixture to
+propagate into (its \emph{edges} can propagate, \cref{ch:partial}).
+\end{diagq}
+
+
+%=====================================================================
+\section{Physical and chemical description}
+\label{sec:df-physics}
+
+In a diffusion flame fuel and oxidiser are supplied from different sides and
+must \emph{mix by molecular diffusion} before they can react. Examples are the
+candle flame, jet flames, the flames in diesel engines and gas turbines, and
+the laboratory counterflow burner (\cref{fig:counterflow}). The essential
+features are:
+\begin{itemize}[nosep]
+\item The flame lies where fuel and oxidiser meet in stoichiometric
+      proportions, $Z=Z_{st}$; for hydrocarbon--air, $S\gg1$ and $Z_{st}$ is
+      small ($0.055$ for methane--air), so the flame sits on the oxidiser side
+      of the mixing layer.
+\item The burning rate is controlled by the rate at which reactants
+      \emph{diffuse} to the flame, not by chemistry: when chemistry is fast
+      ($\Da\gg1$) the flame is a thin sheet with no leakage of reactants
+      (\emph{Burke--Schumann limit}), and its temperature is the adiabatic
+      stoichiometric temperature (for unit Lewis numbers).
+\item Diffusion flames have no intrinsic propagation speed: they are
+      anchored by the flow. They can, however, be \emph{extinguished} when
+      the residence time $a^{-1}$ becomes comparable to the chemical time --
+      the upper turning point of the S-shaped response curve.
+\item Their edges (the ends of a diffusion flame) can propagate: these are the
+      edge/triple flames of \cref{ch:partial}.
+\end{itemize}
+
+\paragraph{Chemistry.} Fuel decomposes on the rich side; on the lean side
+the main products are CO$_2$ and H$_2$O. Soot forms in the rich, hot region
+(the yellow luminosity of candle flames). In one-step theory these
+complications are absent, but the strong temperature sensitivity of the
+reaction controls extinction and ignition just as in premixed flames.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  \fill[blue!8] (-4,2.5) rectangle (4,3.2);
+  \fill[red!8] (-4,-3.2) rectangle (4,-2.5);
+  \node at (0,2.85) {fuel stream ($y_F=1$, $\theta=0$)};
+  \node at (0,-2.85) {oxidiser stream ($y_O=1$, $\theta=0$)};
+  \foreach \x in {-3,-2,...,3} {
+     \draw[->,blue!60!black] (\x*0.9,2.4) .. controls (\x*0.9,1.0) .. (\x*1.3,0.3);
+     \draw[->,red!60!black] (\x*0.9,-2.4) .. controls (\x*0.9,-1.0) .. (\x*1.3,-0.3);
+  }
+  \draw[dashed] (-4,0) -- (4,0) node[right] {stagnation plane};
+  \draw[very thick,orange] (-4,-0.6) -- (4,-0.6) node[right] {flame, $Z=Z_{st}$};
+  \draw[->] (-4.8,-1.5) -- (-4.8,1.5) node[above] {$y$};
+\end{tikzpicture}
+\caption{Counterflow diffusion flame. Near the axis the flow is
+$\vu=(ax,-ay)$ and all scalars depend on $y$ only.}
+\label{fig:counterflow}
+\end{figure}
+
+%=====================================================================
+\section{Model: the strained mixing layer}
+\label{sec:df-model}
+
+Consider the planar stagnation-point flow $\vu=(ax,-ay)$ (or the
+three-dimensional flow $(0,-ay,az)$ used by Daou and Liñán
+\cite{DaouLinan1998CTM}, which has the same transverse structure). In the
+thermo-diffusive model the scalars depend on $y$ only (similarity solution).
+Measuring $y$ with the mixing-layer thickness $\sqrt{D_T/a}$, i.e.\
+$\eta=y\sqrt{a/D_T}$, the equations become
+\begin{keybox}[Counterflow diffusion flame (thermo-diffusive)]
+\begin{align}
+  \theta''+\eta\,\theta' &= -(1+S)\,\omega, \label{eq:cf-theta}\\
+  \LeF^{-1}y_F''+\eta\,y_F' &= \omega,\label{eq:cf-yF}\\
+  \LeO^{-1}y_O''+\eta\,y_O' &= S\,\omega,\label{eq:cf-yO}\\
+  \omega &= \Da\;y_F\,y_O\exp\!\left(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\right),\label{eq:cf-omega}\\
+  \eta\to-\infty:\ & y_F=1,\ y_O=0,\ \theta=0;\qquad
+  \eta\to+\infty:\ y_F=0,\ y_O=1,\ \theta=0 . \label{eq:cf-bc}
+\end{align}
+\end{keybox}
+Here $y_F=Y_F/Y_{F,F}$, $y_O=Y_O/Y_{O,O}$, both streams are at the same
+temperature, and $\theta$ is normalised with
+$\Delta T = qY_{F,F}/[c_p(1+S)]$, the temperature rise of the stoichiometric
+mixture, so that the Burke--Schumann flame temperature is unity for unit Lewis
+numbers. The Damköhler number $\Da$ is the ratio of the residence time $a^{-1}$
+to the chemical time evaluated at that temperature.
+
+\paragraph{Derivation of the coefficients.} With $\vu\cdot\grad=-ay\,\dd/\dd y$,
+$-ay\,T' = D_T T'' + (q/c_p)\dot\omega/\rho$; dividing by $a\Delta T$ and
+using $\eta$ gives \eqref{eq:cf-theta}, the factor $1+S$ coming from the
+normalisation of $\theta$. The heat release per unit mass of fuel stream is
+$qY_{F,F}=(1+S)c_p\Delta T$.
+
+%=====================================================================
+\section{The Burke--Schumann limit}
+\label{sec:burke-schumann}
+
+\subsection{Unit Lewis numbers: the mixture-fraction formulation}
+When $\LeF=\LeO=1$ the mixture fraction $Z=(Sy_F-y_O+1)/(1+S)$ satisfies
+$Z''+\eta Z'=0$, $Z(-\infty)=1$, $Z(\infty)=0$:
+\begin{equation}
+  Z = \frac12\erfc\!\left(\frac{\eta}{\sqrt2}\right).
+  \label{eq:Z-cf}
+\end{equation}
+Similarly, $\theta+(1+S)y_F$ and $\theta+\frac{1+S}{S}y_O$ satisfy the same
+equation with boundary values that give the \emph{exact} relations
+\begin{equation}
+  \theta + (1+S)\,y_F = (1+S)Z,\qquad
+  \theta + \frac{1+S}{S}\,y_O = \frac{1+S}{S}(1-Z).
+  \label{eq:SZ-relations}
+\end{equation}
+In the limit $\Da\to\infty$, the reaction rate must remain bounded, so
+$y_Fy_O\to0$: the reactants cannot coexist. Hence
+\begin{keybox}[Burke--Schumann solution]
+\begin{equation}
+  \theta = \begin{cases}
+     Z/Z_{st}, & Z\le Z_{st},\ (y_F=0,\ y_O=1-Z/Z_{st}),\\[2pt]
+     (1-Z)/(1-Z_{st}), & Z\ge Z_{st},\ (y_O=0,\ y_F=(Z-Z_{st})/(1-Z_{st})),
+  \end{cases}
+  \label{eq:BS}
+\end{equation}
+with the flame at $Z=Z_{st}=1/(1+S)$, i.e.\ at
+$\eta_{st}=\sqrt2\,\erfc^{-1}(2Z_{st})$, and the flame temperature $\theta_f=1$.
+\end{keybox}
+The reaction rate is concentrated on the sheet (a Dirac distribution in
+$\eta$) whose strength equals the fuel flux to the sheet,
+$\int\omega\,\dd\eta=-y_F'(\eta_{st}^-)=|Z'(\eta_{st})|/(1-Z_{st})$.
+The burning rate thus increases as $\sqrt a$ (in dimensional terms):
+diffusion flames burn faster when strained, until extinction.
+
+\begin{predictq}
+Before reading: with $\LeF=0.5$, $\LeO=1$, will the Burke--Schumann flame be
+hotter or colder than $\theta=1$? And with $\LeF=2$?
+\tcblower
+Hotter for $\LeF=0.5$ ($\theta_f=1.204$ for $S=1$) and colder for $\LeF=2$
+($\theta_f=0.855$): a light fuel brings chemical enthalpy to the flame faster
+than heat is conducted away.
+\end{predictq}
+
+\subsection{Non-unity Lewis numbers}
+For $\LeF,\LeO\neq1$ the coupling functions are no longer conserved, but the
+Burke--Schumann problem is still solvable in closed form. Define
+\[
+ P(\eta)=\tfrac12\erfc\!\bigl(\eta\sqrt{\LeF/2}\bigr),\quad
+ Q(\eta)=\tfrac12\bigl[1+\erf\bigl(\eta\sqrt{\LeO/2}\bigr)\bigr],\quad
+ R(\eta)=\tfrac12\erfc\!\bigl(-\eta/\sqrt{2}\bigr),
+\]
+which solve $\Le^{-1}f''+\eta f'=0$ for the appropriate $\Le$. On each side
+of the sheet $\eta=\eta_f$,
+\begin{equation}
+  y_F = \frac{P(\eta)-P(\eta_f)}{1-P(\eta_f)}\ (\eta<\eta_f),\qquad
+  y_O = \frac{Q(\eta)-Q(\eta_f)}{1-Q(\eta_f)}\ (\eta>\eta_f),
+\end{equation}
+and $\theta=\theta_f R/R_f$ ($\eta<\eta_f$),
+$\theta=\theta_f(1-R)/(1-R_f)$ ($\eta>\eta_f$). The sheet position is fixed by
+the stoichiometric ratio of the fluxes, $q_O = S\,q_F$, with
+\begin{equation}
+  q_F = -\LeF^{-1}y_F'(\eta_f^-) = \frac{e^{-\LeF\eta_f^2/2}}{\sqrt{2\pi\LeF}\,(1-P_f)},\qquad
+  q_O = \LeO^{-1}y_O'(\eta_f^+) = \frac{e^{-\LeO\eta_f^2/2}}{\sqrt{2\pi\LeO}\,(1-Q_f)},
+\end{equation}
+and the flame temperature by the jump of the heat flux,
+$-\jump{\theta'}=(1+S)q_F$:
+\begin{equation}
+  \theta_f = (1+S)\,q_F\,\frac{R_f(1-R_f)}{R'(\eta_f)},\qquad R'=\frac{e^{-\eta^2/2}}{\sqrt{2\pi}} .
+  \label{eq:BS-thetaf-Le}
+\end{equation}
+For $S=1$, $\LeO=1$: $\theta_f=1.204$ for $\LeF=0.5$ and $\theta_f=0.855$ for
+$\LeF=2$, in agreement with the large-$\Da$ limit of the numerical S-curves of
+\cref{fig:scurve} ($1.197$ at $\Da=10^{11}$ and $0.855$). Light fuels
+($\LeF<1$) produce \emph{super-adiabatic} diffusion flames: the fuel diffuses
+towards the flame faster than heat diffuses away.
+
+%=====================================================================
+\section{Finite-rate chemistry: the S-shaped response curve}
+\label{sec:df-counterflow}
+
+For finite $\Da$ the maximum temperature $\theta_{\max}$ as a function of
+$\Da$ traces the celebrated S-shaped curve (\cref{fig:scurve}):
+\begin{itemize}[nosep]
+\item the \textbf{lower branch} (nearly frozen mixing, weak reaction) ends at
+      the \emph{ignition} Damköhler number $\Da_I$;
+\item the \textbf{upper branch} (vigorous burning) ends at the
+      \emph{extinction} Damköhler number $\Da_E\ll\Da_I$;
+\item the \textbf{middle branch} is unstable.
+\end{itemize}
+For $\Da_E<\Da<\Da_I$ there is hysteresis: the state depends on history.
+The turning points are the most important outputs of the theory: they give
+the strain rate at which a flame blows off, $a_E\propto 1/\Da_E$.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/scurve.pdf}
+\caption{S-shaped response of the counterflow diffusion flame
+($\beta=8$, $\alpha=0.8$, $S=1$, $\LeO=1$), computed with
+\texttt{counterflow\_df.py} by temperature-controlled continuation (lower and
+middle branches) followed by Damköhler-controlled continuation (upper
+branch). Both turning points are captured. $\LeF<1$ produces hotter flames
+that resist extinction to smaller $\Da$ (larger strain).}
+\label{fig:scurve}
+\end{figure}
+
+%=====================================================================
+\section{Liñán's asymptotic analysis}
+\label{sec:linan}
+
+Liñán \cite{Linan1974} showed that, for $\beta\to\infty$, the counterflow
+diffusion flame has four distinct regimes:
+\begin{enumerate}[nosep]
+\item the \emph{nearly-frozen (ignition) regime}: weak reaction perturbs the
+      frozen mixing profiles by $\order{\beta^{-1}}$; leads to ignition at
+      $\Da_I$;
+\item the \emph{partial-burning regime}: one reactant leaks through the
+      reaction zone;
+\item the \emph{premixed-flame regime}: one reactant leaks at $\order{1}$
+      levels and the reaction zone behaves as a premixed flame;
+\item the \emph{diffusion-flame regime}: leakage of both reactants is small,
+      $\order{\beta^{-1}}$; the flame is a perturbation of the
+      Burke--Schumann sheet.
+\end{enumerate}
+The diffusion-flame regime describes the upper branch of the S-curve and
+its extinction. We derive it in detail for $\LeF=\LeO=1$.
+
+\subsection{Derivation of Liñán's equation}
+\paragraph{Mixture fraction as independent variable.} Since
+$Z''+\eta Z'=0$, for any function $f(Z(\eta))$,
+$f''+\eta f' = Z'^2 f_{ZZ}$. Using \eqref{eq:SZ-relations}, the problem
+\eqref{eq:cf-theta}--\eqref{eq:cf-omega} reduces to the single equation
+\begin{equation}
+  \chi(Z)\,\theta_{ZZ} = -(1+S)\,\Da\,y_Fy_O\,e^{\beta(\theta-1)/(1+\alpha(\theta-1))},\qquad
+  \chi=Z'^2 ,
+\end{equation}
+with $y_F=Z-\theta/(1+S)$, $y_O=(1-Z)-S\theta/(1+S)$. ($\chi$ is the
+dimensionless \emph{scalar dissipation rate}; at the flame
+$\chi_{st}=e^{-\eta_{st}^2}/2\pi$.)
+
+\paragraph{Inner variables.} Near the sheet, put
+$\theta=1-\varepsilon T$, $Z=Z_{st}+\varepsilon X$ with $\varepsilon\ll1$.
+Then $y_F=\varepsilon[X+T/(1+S)]$ and $y_O=\varepsilon[-X+ST/(1+S)]$.
+Introduce symmetric variables $y$ and $\zeta$ by
+\begin{equation}
+  X+\frac{T}{1+S}=m(y+\zeta),\qquad \frac{T}{1+S}-\frac{X}{S}=m(y-\zeta),
+\end{equation}
+which gives
+\begin{equation}
+  T = m(1+S)\,(y+\gamma\zeta),\qquad X=\frac{2Sm}{1+S}\zeta,\qquad
+  \gamma = \frac{1-S}{1+S}=1-2Z_{st},
+\end{equation}
+$y_F = \varepsilon m(y+\zeta)$, $y_O=\varepsilon Sm(y-\zeta)$. On the fuel side
+($\zeta\to+\infty$) the oxidiser vanishes, $y\to\zeta$; on the oxidiser side
+$y\to-\zeta$. One checks that $T$ then matches the Burke--Schumann
+temperature \eqref{eq:BS} on both sides for any $m$.
+
+\paragraph{Inner equation.} $\theta_{ZZ}=-\varepsilon^{-1}T_{XX}$ and
+$T_{XX}=\bigl(\frac{1+S}{2Sm}\bigr)^2m(1+S)\,y_{\zeta\zeta}$, while the
+exponent is $-\beta\varepsilon m(1+S)(y+\gamma\zeta)$ to leading order
+($\alpha$ drops out). Hence
+\[
+ y_{\zeta\zeta} = \frac{4S^3\Da\,(\varepsilon m)^3}{(1+S)^2\chi_{st}}\,(y^2-\zeta^2)\,
+ e^{-\beta(1+S)\varepsilon m\,(y+\gamma\zeta)} .
+\]
+Only the product $\varepsilon m$ appears. Choosing it so that the prefactor
+is unity and writing $\beta(1+S)\varepsilon m=\delta^{-1/3}$ gives
+\begin{keybox}[Liñán's diffusion-flame equation]
+\begin{equation}
+  \od{^2y}{\zeta^2} = (y^2-\zeta^2)\,\exp\!\bigl[-\delta^{-1/3}(y+\gamma\zeta)\bigr],\qquad
+  \od{y}{\zeta}\to\pm1\ \ (\zeta\to\pm\infty),
+  \label{eq:linan}
+\end{equation}
+with the reduced Damköhler number
+\begin{equation}
+  \delta = \frac{4S^3\,\Da}{\beta^3(1+S)^5\,\chi_{st}},\qquad \chi_{st}=\frac{e^{-\eta_{st}^2}}{2\pi}.
+  \label{eq:linan-delta}
+\end{equation}
+\end{keybox}
+The parameter $\gamma\in(-1,1)$ measures the asymmetry of the heat losses
+from the reaction zone to the two sides (here due to $S\neq1$; with different
+feed temperatures it also contains their difference). The scale of the
+temperature decrement is $\varepsilon\propto\beta^{-1}\delta^{-1/3}$.
+
+\begin{checkq}
+Why does only the product $\varepsilon m$ appear in the inner equation, and
+what does $\gamma$ measure physically?
+\tcblower
+$\varepsilon$ (size of the temperature decrement) and $m$ (normalisation of
+$y,\zeta$) enter the inner variables only as $\varepsilon m$: one scale is
+arbitrary, and fixing the prefactor to $1$ uses up the freedom, leaving
+$\delta$ as the single parameter. $\gamma=1-2Z_{st}$ measures the asymmetry
+of heat conduction from the reaction zone towards the two sides; $\gamma=0$
+is symmetric.
+\end{checkq}
+
+\subsection{Extinction}
+For $\delta\to\infty$ the exponential is unity and \eqref{eq:linan} has a
+solution close to $y=|\zeta|$ (equilibrium). As $\delta$ decreases, the
+reactant leakage and the temperature decrement grow until, at
+$\delta=\delta_E(\gamma)$, the solution branch turns back: extinction. Liñán
+gave the correlation
+\begin{equation}
+  \delta_E \simeq e\bigl[(1-|\gamma|)-(1-|\gamma|)^2+0.26(1-|\gamma|)^3+0.055(1-|\gamma|)^4\bigr].
+  \label{eq:linan-ext}
+\end{equation}
+\Cref{fig:linan} compares it with our numerical solution of \eqref{eq:linan}.
+Using \eqref{eq:linan-delta}, the extinction Damköhler number is
+$\Da_E=\delta_E\beta^3(1+S)^5\chi_{st}/4S^3$. For $S=1$ ($\gamma=0$,
+$\eta_{st}=0$) and $\beta=8$: $\Da_E^{\text{asym}}\approx554$, compared with
+$\Da_E^{\text{num}}=1058$ from the full problem; for $\beta=16$ the ratio
+$\Da_E^{\text{num}}/\Da_E^{\text{asym}}$ drops from $1.91$ to $1.45$,
+consistent with corrections of relative order $\beta^{-1}$ (the convergence is
+slow; $\alpha=0.8$ here).
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/linan.pdf}
+\caption{Left: solution branch of Liñán's equation \eqref{eq:linan} for
+$\gamma=0$ (the turning point is extinction). Right: extinction value
+$\delta_E(|\gamma|)$; numerical results (\texttt{counterflow\_df.py}) versus
+Liñán's correlation \eqref{eq:linan-ext}. Our values: $\delta_E=0.849$, $0.856$,
+$0.828$, $0.705$, $0.447$ for $|\gamma|=0,0.2,0.4,0.6,0.8$.}
+\label{fig:linan}
+\end{figure}
+
+\subsection{Ignition (nearly-frozen regime)}
+On the lower branch, $\theta=\theta_{\text{frozen}}+\beta^{-1}\phi$ with
+$\theta_{\text{frozen}}=0$ for equal feed temperatures; when feed temperatures
+differ, the reaction is concentrated near the hot boundary and one obtains
+Liñán's ignition equation $\phi''=-\Delta\,(\dots)e^{\phi+\dots}$, a
+Frank-Kamenetskii-type problem whose solutions cease to exist beyond a critical
+reduced Damköhler number $\Delta_I$ -- the lower turning point. In
+\cref{fig:scurve} both feeds are cold and the ignition Damköhler number is
+astronomically large ($\Da_I\approx10^{15}$): practically, such a layer
+does not ignite.
+
+%=====================================================================
+\section{Numerical solution}
+\label{sec:df-numerics}
+
+\subsection{Discretisation}
+The domain $\eta\in[-L,L]$ with $L=8$--$10$ (the frozen profiles are error
+functions) is discretised with second-order central differences; the
+convective term $\eta\,\dd/\dd\eta$ is well resolved because the cell Péclet
+number $|\eta|h<2$ for $h\le0.02$. Dirichlet conditions at both ends.
+
+\subsection{Tracing the S-curve: temperature-controlled continuation}
+Natural-parameter continuation in $\Da$ fails at both turning points. The
+\emph{flame-controlling continuation} of Nishioka, Law and Takeno
+\cite{NishiokaLawTakeno1996} turns the problem around: prescribe the
+temperature at a point,
+\begin{equation}
+  \theta(\eta_c) = \theta_c ,
+  \label{eq:temp-control}
+\end{equation}
+and treat $\ln\Da$ as an \emph{unknown}. Since $\theta_c$ varies
+monotonically along the S-curve (with $\eta_c=\eta_{st}$), the curve is a
+graph $\Da(\theta_c)$ and no turning point is encountered. The augmented
+Jacobian is bordered by the column $\partial\vect F/\partial\ln\Da = (
+(1+S)\omega,\,-\omega,\,-S\omega)$ and the row $\vect e_{c}^T$. On the upper
+branch, as $\Da\to\infty$, $\theta_c$ saturates and the procedure is
+switched back to $\Da$-controlled continuation.
+
+\begin{algobox}[Algorithm: S-curve (program \texttt{counterflow\_df.py})]
+\begin{enumerate}[nosep]
+\item Start from the frozen solution with $\theta=10^{-4}e^{-\eta^2/2}$ and a
+      guess $\ln\Da\approx30$.
+\item For $\theta_c$ from $10^{-4}$ to $\approx1$ (geometric spacing first):
+      solve $(\vect F,\ \theta(\eta_{st})-\theta_c)=0$ for $(\theta,y_F,y_O,\ln\Da)$.
+\item When Newton fails (upper branch saturating), fix $\ln\Da$ and continue
+      in $\Da$.
+\item Record $(\Da,\theta_{\max})$; $\Da_I$ and $\Da_E$ are the local
+      extrema of $\Da$.
+\end{enumerate}
+\end{algobox}
+
+\subsection{Liñán's equation}
+\eqref{eq:linan} is solved on $\zeta\in[-14,14]$ with the Neumann-type
+conditions $y'(\pm14)=\pm1$ (second-order one-sided differences). The branch
+is traced by prescribing $y(0)=y_0$ and solving for $d=\delta^{-1/3}$;
+$\delta_E$ is the minimum of $\delta=d^{-3}$ along the branch. Starting at
+$y_0\approx0.9$ (near equilibrium), $y_0$ is increased until the branch turns.
+
+\subsection{Unsteady problems and instabilities}
+Diffusion flames near extinction are subject to diffusive-thermal
+instabilities: for $\Le<1$ they break into \emph{stripes/cells} (flame
+strings), and for $\Le>1$ they may \emph{oscillate} -- see the review by
+Matalon \cite{Matalon2007}. These are studied with the time-dependent
+two-dimensional version of \eqref{eq:cf-theta}--\eqref{eq:cf-yO},
+$\partial_t\theta - \eta\partial_\eta\theta = \partial_{\eta\eta}\theta+\partial_{xx}\theta+(1+S)\omega$,
+in a periodic domain in $x$; the implementation in \comsol\ is described in
+\cref{sec:comsol-df}.
+
+\begin{exercise}
+Verify \eqref{eq:SZ-relations} by checking that both sides satisfy the same
+linear equation and boundary conditions. Deduce that in the Burke--Schumann
+limit the fuel consumption rate per unit flame area is
+$|Z'(\eta_{st})|/(1-Z_{st})$ and that it is maximal for $Z_{st}=1/2$.
+\end{exercise}
+
+\begin{exercise}
+Show that, with different feed temperatures $\theta_F\neq\theta_O=0$, the
+Burke--Schumann temperature is
+$\theta=\theta_F Z+Z/Z_{st}$ for $Z<Z_{st}$, and derive the corresponding
+expression of $\gamma$ in Liñán's equation.
+\end{exercise}
+
+\section*{Socratic practice}
+\addcontentsline{toc}{section}{Socratic practice}
+
+\begin{checkq}
+Why must $y_Fy_O\to0$ as $\Da\to\infty$? Could both reactants be present at
+small concentrations in the limit?
+\tcblower
+The reaction rate equals diffusive fluxes, which are bounded; since
+$\omega=\Da\,y_Fy_O\,e^{\dots}$, a bounded $\omega$ with $\Da\to\infty$
+requires $y_Fy_O\to0$. Both can be present only at concentrations that vanish
+as $\Da\to\infty$ (they are $\order{\beta^{-1}\delta^{-1/3}}$ in Liñán's
+diffusion-flame regime) -- the reactant leakage.
+\end{checkq}
+
+\begin{codeq}
+Use \eqref{eq:linan-delta} with $\delta_E=0.849$ to predict $\Da_E$ for $S=1$
+and $\beta=16$. Compare with the full numerical value $6427$ and comment.
+\tcblower
+$\Da_E=\delta_E\beta^3(1+S)^5\chi_{st}/(4S^3)=0.849\times4096\times32/(2\pi\times4)
+\approx4430$; ratio $6427/4430=1.45$ (it was $1.91$ at $\beta=8$). The
+asymptotic theory is approached, slowly, with relative errors of order
+$\beta^{-1}$.
+\end{codeq}
+
+\begin{checkq}
+Why does prescribing $\theta(\eta_{st})$ and solving for $\Da$ avoid the
+turning points of the S-curve?
+\tcblower
+Along the S-curve $\theta(\eta_{st})$ varies monotonically, so the curve is
+the graph of a function $\Da(\theta_c)$: there is no fold in this
+parametrisation, the bordered Jacobian stays non-singular, and simple
+continuation works. In $\Da$-parametrisation two folds exist.
+\end{checkq}
+
+\begin{flawq}
+``A diffusion flame with $\LeF=0.5$ is extinguished at a larger $\Da$ (smaller
+strain) than one with $\LeF=1$, because fuel leaks through it more easily.''
+\tcblower
+The opposite holds (\cref{fig:scurve}): $\log_{10}\Da_E=2.42$ for
+$\LeF=0.5$ versus $3.02$ for $\LeF=1$. The light fuel makes the flame
+hotter ($\theta_f>1$), hence more resistant to strain.
+\end{flawq}
+
+\begin{reviewq}
+(Chapter 2.) Compare the extinction of a premixed flame by heat loss with
+that of a diffusion flame by strain: what plays the role of $k$, and why is
+there a turning point in both cases?
+\tcblower
+In both, extinction occurs when the reaction-zone temperature falls by
+$\order{\beta^{-1}}$ and the exponential sensitivity can no longer
+compensate. For the premixed flame, losses lower $h_f$ and $U=e^{h_f/2}$
+gives the fold $U^2\ln U=-k$. For the diffusion flame, a shorter residence
+time ($1/\Da$, through $\delta$) increases leakage and lowers the
+temperature; Liñán's equation has a fold at $\delta_E$. $1/\delta$ plays the
+role of $k$.
+\end{reviewq}

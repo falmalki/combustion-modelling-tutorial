@@ -1,0 +1,186 @@
+%% =====================================================================
+%%  Mathematical Modelling of Combustion:
+%%  Premixed, Diffusion and Partially Premixed Flames
+%%  -- asymptotics, numerics, two-dimensional extensions and COMSOL --
+%%
+%%  Compile with:  pdflatex main ; pdflatex main ; pdflatex main
+%%  (or latexmk -pdf main).  Requires only standard TeX Live packages.
+%%  The figures in figures/*.pdf are produced by the Python programs in
+%%  codes/ (run  python3 codes/run_all.py ), which are listed in the
+%%  appendix, so that every number in this tutorial can be reproduced.
+%% =====================================================================
+\documentclass[11pt,a4paper,oneside]{book}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,array,longtable,multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathmorphing,calc,positioning,patterns,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{caption,subcaption}
+\usepackage{siunitx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage[nameinlink,capitalise]{cleveref}
+
+%% ---------------------------------------------------------------- boxes
+\tcbset{colback=white,colframe=black!60,fonttitle=\bfseries,boxrule=0.6pt,arc=2pt,
+        left=4pt,right=4pt,top=3pt,bottom=3pt}
+\newtcolorbox{keybox}[1][]{colback=blue!3,colframe=blue!50!black,title={#1},breakable}
+\newtcolorbox{physbox}[1][]{colback=green!3,colframe=green!40!black,title={#1},breakable}
+\newtcolorbox{comsolbox}[1][]{colback=orange!4,colframe=orange!70!black,title={#1},breakable}
+\newtcolorbox{daoubox}[1][]{colback=red!3,colframe=red!50!black,title={#1},breakable}
+\newtcolorbox{algobox}[1][]{colback=gray!4,colframe=gray!60!black,title={#1},breakable}
+
+%% ----------------------------------------------- Socratic workbook layer
+%% Two editions from one source:
+%%   student    : pdflatex main                      (questions + hints only)
+%%   instructor : pdflatex -jobname=main_instructor "\def\withsolutions{}\input{main}"
+%% Every question box has an upper part (question) and a lower part
+%% (answer, after \tcblower). The answer is never printed in place: it is
+%% written to solutions/<number>.tex and, in the instructor edition only,
+%% collected in the appendix "Answers".
+\tcbuselibrary{skins,breakable,xparse}
+\newif\ifsolutions
+\ifdefined\withsolutions\solutionstrue\fi
+\tcbset{qstyle/.style={enhanced,breakable,colback=white,boxrule=0.5pt,
+   fonttitle=\bfseries\small,attach boxed title to top left={xshift=3mm,yshift=-2mm},
+   boxed title style={size=small},top=3mm,lowerbox=ignored,
+   savelowerto=solutions/\thetcbcounter.tex,
+   record={\string\answerentry{\thetcbcounter}{\qkind}{solutions/\thetcbcounter.tex}}}}
+\NewTColorBox[auto counter,number within=chapter,number format=\arabic]{diagq}{O{}}{qstyle,
+   colframe=violet!70!black,title={Diagnostic Q\thetcbcounter},
+   code={\def\qkind{Diagnostic}},#1}
+\NewTColorBox[use counter from=diagq]{predictq}{O{}}{qstyle,
+   colframe=teal!70!black,title={Predict first Q\thetcbcounter},
+   code={\def\qkind{Predict first}},#1}
+\NewTColorBox[use counter from=diagq]{checkq}{O{}}{qstyle,
+   colframe=blue!60!black,title={Checkpoint Q\thetcbcounter},
+   code={\def\qkind{Checkpoint}},#1}
+\NewTColorBox[use counter from=diagq]{flawq}{O{}}{qstyle,
+   colframe=red!65!black,title={Find the flaw Q\thetcbcounter},
+   code={\def\qkind{Find the flaw}},#1}
+\NewTColorBox[use counter from=diagq]{codeq}{O{}}{qstyle,
+   colframe=orange!75!black,title={Run it Q\thetcbcounter},
+   code={\def\qkind{Run it}},#1}
+\NewTColorBox[use counter from=diagq]{reviewq}{O{}}{qstyle,
+   colframe=gray!70!black,title={Review Q\thetcbcounter},
+   code={\def\qkind{Review}},#1}
+\NewTColorBox[use counter from=diagq]{finalq}{O{}}{qstyle,
+   colframe=black,title={Assessment Q\thetcbcounter},
+   code={\def\qkind{Assessment}},#1}
+\newcommand{\hint}[1]{\par\smallskip{\footnotesize\itshape Hint (read only after a genuine attempt): #1}}
+\newcommand{\answerentry}[3]{\begin{tcolorbox}[enhanced,breakable,colback=green!2,
+   colframe=green!40!black,boxrule=0.4pt,fonttitle=\bfseries\small,
+   title={Answer to #2 Q#1}]\input{#3}\end{tcolorbox}}
+\newcommand{\lv}{\ensuremath{\square}}
+
+%% ------------------------------------------------------------- theorems
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{example}{Example}[chapter]
+\newtheorem{exercise}{Exercise}[chapter]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[chapter]
+
+%% ------------------------------------------------------------- listings
+\lstdefinestyle{py}{language=Python,basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue!60!black}\bfseries,commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{red!60!black},showstringspaces=false,breaklines=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},numbers=left,
+  numberstyle=\tiny\color{gray},xleftmargin=1.5em,columns=fullflexible}
+\lstdefinestyle{mat}{language=Matlab,basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue!60!black}\bfseries,commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{violet},showstringspaces=false,breaklines=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},columns=fullflexible}
+\lstdefinestyle{java}{language=Java,basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue!60!black}\bfseries,commentstyle=\color{green!40!black}\itshape,
+  stringstyle=\color{violet},showstringspaces=false,breaklines=true,
+  frame=single,framerule=0.3pt,rulecolor=\color{black!30},columns=fullflexible}
+
+%% ---------------------------------------------------------------- macros
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\od}[2]{\frac{\dd #1}{\dd #2}}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\vu}{\vect{u}}
+\newcommand{\vx}{\vect{x}}
+\newcommand{\vn}{\vect{n}}
+\newcommand{\grad}{\nabla}
+\newcommand{\divg}{\nabla\cdot}
+\newcommand{\lap}{\nabla^2}
+\newcommand{\Le}{\mathrm{Le}}
+\newcommand{\LeF}{\mathrm{Le}_F}
+\newcommand{\LeO}{\mathrm{Le}_O}
+\newcommand{\Da}{\mathrm{Da}}
+\newcommand{\Pe}{\mathrm{Pe}}
+\newcommand{\Ze}{\mathrm{Ze}}
+\newcommand{\Ma}{\mathcal{M}}
+\newcommand{\SL}{S_L}
+\newcommand{\dL}{\delta_L}
+\newcommand{\Tad}{T_{\mathrm{ad}}}
+\newcommand{\Tu}{T_u}
+\newcommand{\order}[1]{\mathcal{O}\!\left(#1\right)}
+\newcommand{\jump}[1]{\left[\!\left[#1\right]\!\right]}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\erfc}{\operatorname{erfc}}
+\newcommand{\sech}{\operatorname{sech}}
+\newcommand{\comsol}{COMSOL Multiphysics\textsuperscript{\textregistered}}
+\newcommand{\menu}[1]{\textsf{#1}}
+
+\numberwithin{equation}{section}
+\setcounter{tocdepth}{2}
+\setlength{\parskip}{0.3em}
+\setlength{\emergencystretch}{3em}
+
+\title{\Huge\bfseries Mathematical Modelling of Combustion\\[0.6em]
+\LARGE Premixed, Diffusion and Partially Premixed Flames\\[0.4em]
+\large Derivation of the models, asymptotic analysis, numerical solution,\\
+two-dimensional extensions and implementation in \comsol}
+\author{A self-contained tutorial\\[0.3em]\normalsize
+written in the notation and terminology of the thermo-diffusive literature\\
+\normalsize (Zeldovich, Liñán, Sivashinsky, Matalon, Daou and co-workers)}
+\date{\ifsolutions Instructor edition (with answers)\else Student workbook edition\fi\\[0.3em]\today}
+
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+\input{chapters/ch00_preface}
+\input{chapters/ch00b_socratic}
+\tcbstartrecording[\jobname.records]
+
+\mainmatter
+\input{chapters/ch01_foundations}
+\input{chapters/ch02_premixed}
+\input{chapters/ch03_diffusion}
+\input{chapters/ch04_partially}
+\input{chapters/ch05_twod}
+\input{chapters/ch06_comsol}
+\input{chapters/ch07_assessment}
+
+\appendix
+\input{chapters/appA_asymptotics}
+\input{chapters/appB_numerics}
+\input{chapters/appC_codes}
+\tcbstoprecording
+\ifsolutions
+\chapter{Answers to the workbook questions}
+\label{app:answers}
+Answers are grouped in the order of the questions. Use them only after a
+genuine attempt: reading an answer is not the same as being able to produce it.
+\tcbinputrecords[\jobname.records]
+\fi
+
+\backmatter
+\input{chapters/references}
+\end{document}

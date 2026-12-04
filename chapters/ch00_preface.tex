@@ -1,0 +1,86 @@
+\chapter*{Preface and how to use this tutorial}
+\addcontentsline{toc}{chapter}{Preface and how to use this tutorial}
+
+Combustion theory is one of the most beautiful applications of applied
+mathematics: a handful of conservation laws, closed by an Arrhenius reaction
+rate whose activation energy is large, generate a zoo of phenomena -- flames
+that propagate at a well-defined speed, flames that are extinguished by strain
+or heat loss, flames that wrinkle spontaneously into cells or pulsate, edge
+flames that advance or retreat along a mixing layer. The large activation
+energy makes the problems \emph{stiff} numerically but, at the same time,
+makes them \emph{tractable} asymptotically: in the limit $\beta\to\infty$ (the
+Zeldovich number) the reaction is confined to a thin sheet and the
+mathematical problem reduces to one of free boundaries with jump conditions.
+
+This tutorial treats the three canonical families of laminar flames,
+\begin{itemize}[nosep]
+  \item \textbf{premixed flames} (\cref{ch:premixed}), in which fuel and
+        oxidiser are mixed before combustion and the flame is a
+        \emph{propagating} front;
+  \item \textbf{diffusion (non-premixed) flames} (\cref{ch:diffusion}), in
+        which fuel and oxidiser are supplied separately and the flame is
+        \emph{anchored} where they meet in stoichiometric proportions;
+  \item \textbf{partially premixed flames} (\cref{ch:partial}), notably
+        triple (tribrachial) flames and edge flames, which combine the two
+        previous modes in a single structure;
+\end{itemize}
+and then extends the analysis to two space dimensions
+(\cref{ch:twod}) and to their implementation in \comsol\ (\cref{ch:comsol}).
+
+For each flame type we follow the same path:
+\begin{enumerate}[nosep]
+  \item \emph{physical and chemical description}: what happens, which
+        dimensionless numbers matter, typical orders of magnitude;
+  \item \emph{derivation of the mathematical model}, from the general
+        conservation equations down to the reduced (thermo-diffusive)
+        formulation;
+  \item \emph{asymptotic solution} in the limit of large activation energy,
+        carried out step by step (outer problems, inner reaction-zone
+        problem, matching, jump conditions);
+  \item \emph{numerical solution}: discretisation, the eigenvalue character
+        of the problems, Newton's method, continuation through turning
+        points, time-dependent integration -- with reference Python codes
+        (\cref{app:codes}) that produced every figure in this document;
+  \item \emph{implementation in \comsol}, with the exact correspondence
+        between our equations and the coefficients of the \textsf{Coefficient
+        Form PDE} interface, the use of \textsf{Global Equations} for
+        eigenvalues, and recommended solver settings.
+\end{enumerate}
+
+\paragraph{Notation and scalings.} We follow closely the conventions used
+in the thermo-diffusive literature and in particular in the papers of Daou and
+co-workers (e.g.\ \cite{DaouLinan1998CTM,DaouLinan1998PCI,DaouMatalon2001,DaouDoldMatalon2002,PearceDaou2014,DaouPearceAlMalki2018}):
+the reduced temperature $\theta$, the reduced mass fractions $y_F$, $y_O$,
+the Zeldovich number $\beta$, the heat-release parameter $\alpha$, the Lewis
+numbers $\LeF$, $\LeO$, the reduced Lewis number $l=\beta(\Le-1)$, the
+reaction rate normalised as
+\[
+  \omega = \frac{\beta^2}{2\Le}\,y_F\,\exp\!\left(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\right)
+\]
+so that the planar adiabatic flame speed is unity when $\beta\to\infty$,
+lengths measured with the flame thickness $\dL=D_T/\SL$, speeds with $\SL$,
+and a Damköhler number (or its inverse, a reduced strain rate $\epsilon$)
+measuring the ratio of a flow time to the chemical time. A table of symbols is
+given at the end of \cref{ch:foundations}.
+
+\paragraph{Prerequisites.} Calculus, ordinary and partial differential
+equations, elementary fluid mechanics and thermodynamics. Matched asymptotic
+expansions are reviewed in \cref{app:asymptotics}, and the numerical methods
+in \cref{app:numerics}.
+
+\paragraph{Reproducibility.} The directory \texttt{codes/} contains
+\texttt{fdtools.py} (finite differences and Newton's method),
+\texttt{premixed\_1d.py}, \texttt{counterflow\_df.py}, \texttt{td2d.py}
+(two-dimensional travelling flames), \texttt{instability.py} and
+\texttt{make\_figures.py}. Each figure caption states the program that
+generated it. The directory \texttt{comsol/} contains a LiveLink\texttrademark\
+for MATLAB\textsuperscript{\textregistered} script that builds the planar
+premixed flame model of \cref{sec:comsol-premixed1d}.
+
+\begin{keybox}[Reading guide]
+A first reading for a newcomer: \cref{sec:conservation,sec:onestep,sec:nondim,sec:thermodiffusive},
+\cref{sec:pm-physics,sec:pm-planar-model,sec:zfk}, \cref{sec:df-physics,sec:burke-schumann,sec:df-counterflow},
+\cref{sec:pp-physics,sec:pp-model}, then \cref{sec:comsol-general,sec:comsol-premixed1d}.
+Readers interested in research-level material (Daou-type problems) should
+continue with \cref{sec:nef,sec:heatloss,sec:instab,sec:linan,sec:pp-asym,sec:poiseuille,sec:taylor}.
+\end{keybox}
