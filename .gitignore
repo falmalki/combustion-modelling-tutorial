@@ -6,3 +6,7 @@ __pycache__/
 *.records
 *.synctex.gz
 solutions/*.tex
+# website build
+site/build/node_modules/
+site/build/.cache/
+site/downloads/

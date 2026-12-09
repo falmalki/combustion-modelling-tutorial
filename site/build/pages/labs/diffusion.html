@@ -1,0 +1,85 @@
+<!--{"title": "Diffusion flame lab", "active": "labs:diffusion", "scripts": ["plot.js", "numerics.js", "workbook.js", "lab-diffusion.js"], "wide": true, "section": "Lab", "kind": "lab", "description": "Trace the S-shaped response curve of a counterflow diffusion flame in your browser, compare with Burke–Schumann and Liñán's extinction theory."}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Labs</a></li><li aria-current="page">Diffusion flame lab</li></ol></nav>
+<header class="chapter-head">
+  <p class="eyebrow">Interactive lab · Chapter 3</p>
+  <h1>Diffusion flame lab</h1>
+  <p class="section-lead">This lab follows the full S-shaped curve of a counterflow diffusion flame by <em>temperature-controlled continuation</em> (<a href="../learn/diffusion.html#sec:df-numerics">Section 3.6</a>). The prescribed quantity is the temperature at the stoichiometric point, and \(\ln\mathrm{Da}\) is the unknown, so the ignition and extinction turning points pose no difficulty. The algorithm is that of <code>codes/counterflow_df.py</code>, and the results agree with it to three decimals.</p>
+</header>
+
+<section class="outcomes" aria-labelledby="lo">
+  <h2 id="lo" class="outcomes-h">What you will be able to do</h2>
+  <ol>
+    <li>Identify the frozen, middle (unstable) and burning branches and the ignition and extinction Damköhler numbers.</li>
+    <li>Explain how the fuel Lewis number shifts the flame temperature and the extinction point.</li>
+    <li>Use Liñán's correlation \(\delta_E(\gamma)\) to estimate \(\mathrm{Da}_E\), and judge its accuracy at moderate \(\beta\).</li>
+    <li>See the Burke–Schumann solution emerge as \(\mathrm{Da}\to\infty\).</li>
+  </ol>
+</section>
+
+<div class="guide">
+  <h3>Model being solved</h3>
+  \[\theta''+\eta\theta'+(1+S)\,\omega=0,\quad \mathrm{Le}_F^{-1}y_F''+\eta y_F'-\omega=0,\quad \mathrm{Le}_O^{-1}y_O''+\eta y_O'-S\omega=0,\]
+  \[\omega=\mathrm{Da}\,y_F\,y_O\exp\!\Big(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\Big),\qquad
+  \eta\to-\infty:\ y_F=1,\ y_O=\theta=0;\qquad \eta\to+\infty:\ y_O=1,\ y_F=\theta=0.\]
+  <p>The mixture fraction is \(Z=\tfrac12\operatorname{erfc}(\eta/\sqrt2)\) and the stoichiometric value is \(Z_{st}=1/(1+S)\). Liñán's theory gives \(\delta=4S^3\mathrm{Da}/\big(\beta^3(1+S)^5\chi_{st}\big)\) with \(\chi_{st}=e^{-\eta_{st}^2}/2\pi\) and \(\gamma=1-2Z_{st}\).</p>
+</div>
+
+<div class="lab" style="margin-top:1.5rem">
+  <form class="lab-panel" aria-labelledby="ctl-h" onsubmit="return false">
+    <h2 id="ctl-h">Parameters</h2>
+    <fieldset><legend>Mixture</legend>
+      <div class="ctl"><div class="ctl-row"><label for="LeF">Fuel Lewis number Le_F</label><output id="LeF-v"></output></div><input type="range" id="LeF" min="0.4" max="2.5" step="0.1" value="1"></div>
+      <div class="ctl"><div class="ctl-row"><label for="LeO">Oxidiser Lewis number Le_O</label><output id="LeO-v"></output></div><input type="range" id="LeO" min="0.6" max="1.6" step="0.1" value="1"></div>
+      <div class="ctl"><div class="ctl-row"><label for="S">Stoichiometric ratio S</label><output id="S-v"></output></div><input type="range" id="S" min="0.5" max="4" step="0.25" value="1"><small>\(Z_{st}=1/(1+S)\). For S ≠ 1 the flame sits off-centre.</small></div>
+      <div class="ctl"><div class="ctl-row"><label for="beta">Zeldovich number β</label><output id="beta-v"></output></div><input type="range" id="beta" min="6" max="14" step="1" value="8"></div>
+    </fieldset>
+    <button type="button" class="btn btn-primary" id="trace-btn" aria-pressed="false">Trace the S-curve</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </form>
+
+  <div class="lab-main">
+    <div class="readouts" aria-live="polite">
+      <div class="readout"><div class="k">log₁₀ Da_E (numerical)</div><div class="v" id="ro-DaE">–</div><div class="s">extinction (upper turning point)</div></div>
+      <div class="readout"><div class="k">log₁₀ Da_E (Liñán)</div><div class="v" id="ro-linan">–</div><div class="s">ratio numerical/Liñán: <span id="ro-ratio">–</span></div></div>
+      <div class="readout"><div class="k">log₁₀ Da_I</div><div class="v" id="ro-DaI">–</div><div class="s">ignition (lower turning point)</div></div>
+      <div class="readout"><div class="k">θ_max at large Da</div><div class="v" id="ro-thinf">–</div><div class="s">Burke–Schumann value; 1 when Le = 1</div></div>
+    </div>
+    <section class="plot-card" aria-labelledby="p1h">
+      <h3 id="p1h">S-shaped response curve</h3>
+      <p class="plot-sub">Drawn as it is computed. Click any point to inspect that flame. The dashed line is Liñán's asymptotic extinction Damköhler number.</p>
+      <div id="plot-s"></div>
+    </section>
+    <section class="plot-card" aria-labelledby="p2h">
+      <h3 id="p2h">Flame structure at the selected point</h3>
+      <p class="plot-sub" id="prof-cap"></p>
+      <div id="plot-prof"></div>
+    </section>
+    <section class="plot-card" aria-labelledby="p3h">
+      <h3 id="p3h">Liñán's diffusion-flame regime: extinction correlation</h3>
+      <p class="plot-sub">\(\delta_E = e\,[(1-|\gamma|) - (1-|\gamma|)^2 + 0.26(1-|\gamma|)^3 + 0.055(1-|\gamma|)^4]\) against the minima of \(\delta\) found numerically along Liñán's canonical equation \(y''=(y^2-\zeta^2)\exp[-\delta^{-1/3}(y+\gamma\zeta)]\).</p>
+      <div id="plot-linan"></div>
+    </section>
+  </div>
+</div>
+
+<section class="section-wide" aria-labelledby="inq">
+  <h2 id="inq">Guided inquiry</h2>
+  <section class="q q-predictq" id="q-L2-1" data-qid="L2.1" data-kind="Predict first" data-skill="C1" data-page="lab-diffusion" aria-labelledby="q-L2-1-h">
+    <h3 class="q-head" id="q-L2-1-h"><span class="q-kind">Predict first</span> <span class="q-num">QL2.1</span><a class="q-skill" href="../progress.html#skill-C1">C1</a></h3>
+    <div class="q-text"><p>Before tracing with Le_F = 0.5: will the burning-branch temperature at large Da be above or below 1? Will extinction occur at a larger or smaller Da than for Le_F = 1?</p></div>
+    <div class="q-hint" hidden><p class="q-label">Hint</p><p>With Le_F &lt; 1, fuel reaches the flame sheet faster than heat diffuses away from it. Think about the coupling function \(\theta + (1+S)\,y_F\) when it is no longer source-free in the usual form.</p></div>
+    <div class="q-answer" hidden><p class="q-label">Worked answer</p><p>Above 1: the lab gives about 1.20 for S = 1, matching the Burke–Schumann value with non-unity Le, 1.204. Being hotter, the flame survives stronger strain, so extinction moves to a smaller Da: log₁₀ Da_E falls from about 3.02 to about 2.42.</p></div>
+  </section>
+  <section class="q q-checkq" id="q-L2-2" data-qid="L2.2" data-kind="Checkpoint" data-skill="C3" data-page="lab-diffusion" aria-labelledby="q-L2-2-h">
+    <h3 class="q-head" id="q-L2-2-h"><span class="q-kind">Checkpoint</span> <span class="q-num">QL2.2</span><a class="q-skill" href="../progress.html#skill-C3">C3</a></h3>
+    <div class="q-text"><p>At β = 8 the numerical Da_E is about twice Liñán's estimate. Increase β to 12 and trace again. Does the ratio move towards 1? Why should it?</p></div>
+    <div class="q-hint" hidden><p class="q-label">Hint</p><p>Liñán's result is the leading order of an expansion for large β. Its error should decay with β.</p></div>
+    <div class="q-answer" hidden><p class="q-label">Worked answer</p><p>Yes. The ratio falls (1.91 at β = 8 and 1.45 at β = 16 in the reference computations) because the relative corrections are \(O(\beta^{-1})\), and in practice they are large because the reaction zone is \(O(\beta^{-1/3})\) thick in the diffusion-flame regime. The correlation sets the scaling \(\mathrm{Da}_E\propto\beta^3\). The prefactor needs higher-order theory or numerics.</p></div>
+  </section>
+  <section class="q q-flawq" id="q-L2-3" data-qid="L2.3" data-kind="Find the flaw" data-skill="C4" data-page="lab-diffusion" aria-labelledby="q-L2-3-h">
+    <h3 class="q-head" id="q-L2-3-h"><span class="q-kind">Find the flaw</span> <span class="q-num">QL2.3</span><a class="q-skill" href="../progress.html#skill-C4">C4</a></h3>
+    <div class="q-text"><p>“The middle branch of the S-curve is never seen experimentally, so the computation of it is wasted effort and could be skipped.” What is wrong with this argument from the numerical point of view?</p></div>
+    <div class="q-hint" hidden><p class="q-label">Hint</p><p>How would you reach the upper branch from the frozen solution by continuation in Da alone?</p></div>
+    <div class="q-answer" hidden><p class="q-label">Worked answer</p><p>The middle branch is unstable, but it connects the lower and upper branches. Continuation in Da alone stops at a turning point, where the Jacobian is singular, and cannot reach the other branch without a lucky jump. Prescribing the temperature makes the whole curve a single-valued function of the control parameter. The middle branch also marks the separatrix between ignition and extinction in the transient problem.</p></div>
+  </section>
+</section>

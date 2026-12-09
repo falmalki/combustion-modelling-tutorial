@@ -1,0 +1,108 @@
+<!--{"title": "Premixed flame lab", "active": "labs:premixed", "scripts": ["plot.js", "numerics.js", "workbook.js", "lab-premixed.js"], "wide": true, "section": "Lab", "kind": "lab", "description": "Solve the planar premixed flame eigenvalue problem in your browser: profiles, flame speed against β, extinction by heat loss, Lewis-number regimes."}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Labs</a></li><li aria-current="page">Premixed flame lab</li></ol></nav>
+<header class="chapter-head">
+  <p class="eyebrow">Interactive lab · Chapter 2</p>
+  <h1>Premixed flame lab</h1>
+  <p class="section-lead">Every curve on this page is computed live in your browser by Newton's method on a stretched grid. The equations and the algorithm are the same as in <a href="../learn/premixed.html#sec:pm-numerics">Section 2.8</a> and <code>codes/premixed_1d.py</code>. The results agree with the Python reference to within 0.1&nbsp;%.</p>
+</header>
+
+<section class="outcomes" aria-labelledby="lo">
+  <h2 id="lo" class="outcomes-h">What you will be able to do</h2>
+  <ol>
+    <li>Predict how the flame speed and structure respond to \(\beta\), \(\mathrm{Le}\) and \(\alpha\), and check the prediction.</li>
+    <li>Watch the ZFK limit \(U\to1\) emerge as \(\beta\to\infty\), and see the reaction zone thin like \(1/\beta\).</li>
+    <li>Find the extinction point of a non-adiabatic flame and compare it with \(U^2\ln U=-k\).</li>
+    <li>Classify a mixture as stable, cellular or pulsating from \(l=\beta(\mathrm{Le}-1)\).</li>
+  </ol>
+</section>
+
+<div class="guide">
+  <h3>Model being solved</h3>
+  <p>In the flame frame, with lengths in units of \(\delta_L\) and speeds in units of \(S_L\) (Chapter 2):</p>
+  \[U\theta' = \theta'' + \omega - \kappa\theta,\qquad U y' = \mathrm{Le}^{-1}y'' - \omega,\qquad
+  \omega = \frac{\beta^2}{2\mathrm{Le}}\, y\, \exp\!\Big(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\Big),\]
+  <p>with \(\theta=0,\ y=1\) upstream, zero gradients downstream, and the pinning condition \(\theta(0)=1/2\). The flame speed \(U\) is the nonlinear eigenvalue.</p>
+</div>
+
+<div class="lab" style="margin-top:1.5rem">
+  <form class="lab-panel" aria-labelledby="ctl-h" onsubmit="return false">
+    <h2 id="ctl-h">Parameters</h2>
+    <fieldset>
+      <legend>Mixture</legend>
+      <div class="ctl"><div class="ctl-row"><label for="beta">Zeldovich number β</label><output id="beta-v" for="beta"></output></div>
+        <input type="range" id="beta" min="4" max="20" step="0.5" value="10" aria-describedby="beta-d"><small id="beta-d">Sensitivity of the reaction rate to temperature.</small></div>
+      <div class="ctl"><div class="ctl-row"><label for="Le">Lewis number Le</label><output id="Le-v" for="Le"></output></div>
+        <input type="range" id="Le" min="0.3" max="3" step="0.05" value="1" aria-describedby="Le-d"><small id="Le-d">Thermal diffusivity / fuel diffusivity. Lean H₂ ≈ 0.3, lean CH₄ ≈ 1, lean C₃H₈ ≈ 1.8.</small></div>
+      <div class="ctl"><div class="ctl-row"><label for="alpha">Heat-release parameter α</label><output id="alpha-v" for="alpha"></output></div>
+        <input type="range" id="alpha" min="0" max="0.9" step="0.05" value="0.8" aria-describedby="alpha-d"><small id="alpha-d">\(\alpha=(T_{ad}-T_u)/T_{ad}\); enters only through the Arrhenius factor in this model.</small></div>
+    </fieldset>
+    <fieldset>
+      <legend>Presets</legend>
+      <div class="btn-row">
+        <button type="button" class="btn btn-sm" data-preset="10,1,0.8">Methane-like</button>
+        <button type="button" class="btn btn-sm" data-preset="10,0.4,0.8">Lean H₂</button>
+        <button type="button" class="btn btn-sm" data-preset="12,1.8,0.85">Lean propane</button>
+        <button type="button" class="btn btn-sm" data-preset="20,1,0.8">Large β</button>
+      </div>
+    </fieldset>
+    <p class="status" id="status" role="status" aria-live="polite">Solving…</p>
+  </form>
+
+  <div class="lab-main">
+    <div class="readouts" aria-live="polite">
+      <div class="readout"><div class="k">Flame speed U</div><div class="v" id="ro-U">–</div><div class="s" id="ro-U-s"></div></div>
+      <div class="readout"><div class="k">Reaction-zone width</div><div class="v" id="ro-dz">–</div><div class="s" id="ro-dz-s"></div></div>
+      <div class="readout"><div class="k">Reduced Lewis number l</div><div class="v" id="ro-l">–</div><div class="s">\(l=\beta(\mathrm{Le}-1)\)</div></div>
+      <div class="readout"><div class="k">Markstein number</div><div class="v" id="ro-M">–</div><div class="s">\(\mathcal M = 1 + l/2\) (NEF)</div></div>
+      <div class="readout"><div class="k">Extreme excess enthalpy</div><div class="v" id="ro-h">–</div><div class="s">\(h=\theta+y-1\); zero when Le = 1</div></div>
+    </div>
+    <div><span id="ro-regime"></span> <span class="q-meta-note" id="ro-regime-note"></span></div>
+
+    <section class="plot-card" aria-labelledby="p1h">
+      <h3 id="p1h">Flame structure</h3>
+      <p class="plot-sub">A broad preheat zone, then a thin reaction zone where ω peaks. Set Le ≠ 1 to see the excess enthalpy h appear.</p>
+      <div id="plot-profiles"></div>
+    </section>
+
+    <section class="plot-card" aria-labelledby="p2h">
+      <h3 id="p2h">Flame speed against β: the ZFK limit</h3>
+      <p class="plot-sub">Each point is a converged eigenvalue. Continuation in β reuses the previous solution as the initial guess.</p>
+      <div class="btn-row"><button type="button" class="btn btn-primary" id="sweep-btn">Compute U(β) for Le = 0.5, 1, 2</button></div>
+      <p class="status" id="sweep-status" role="status" aria-live="polite"></p>
+      <div id="plot-sweep"></div>
+    </section>
+
+    <section class="plot-card" aria-labelledby="p3h">
+      <h3 id="p3h">Heat loss and extinction (Le = 1)</h3>
+      <p class="plot-sub">To pass the turning point the roles are swapped: \(U\) is prescribed and the loss coefficient \(\kappa\) becomes the unknown (<a href="../learn/premixed.html#sec:heatloss">Section 2.5</a>). Here \(k=\beta\kappa/U_0^2\).</p>
+      <div class="ctl" style="max-width:22rem"><div class="ctl-row"><label for="loss-beta">β for this computation</label><output id="loss-beta-v">10</output></div>
+        <input type="range" id="loss-beta" min="6" max="20" step="1" value="10"></div>
+      <div class="btn-row"><button type="button" class="btn btn-primary" id="loss-btn">Trace the non-adiabatic branch</button></div>
+      <p class="status" id="loss-status" role="status" aria-live="polite"></p>
+      <div id="plot-loss"></div>
+    </section>
+  </div>
+</div>
+
+<section class="section-wide" aria-labelledby="inq">
+  <h2 id="inq">Guided inquiry</h2>
+  <p class="section-lead">Predict first, then use the lab to check. Your attempts count towards the <a href="../progress.html">skill map</a> in the same way as the chapter questions.</p>
+  <section class="q q-predictq" id="q-L1-1" data-qid="L1.1" data-kind="Predict first" data-skill="B2" data-page="lab-premixed" aria-labelledby="q-L1-1-h">
+    <h3 class="q-head" id="q-L1-1-h"><span class="q-kind">Predict first</span> <span class="q-num">QL1.1</span><a class="q-skill" href="../progress.html#skill-B2">B2</a></h3>
+    <div class="q-text"><p>With Le = 1 and α = 0.8, will \(U\) be above or below 1 at β = 6? Will the gap from 1 roughly halve when β is doubled to 12? Predict, then run the β sweep.</p></div>
+    <div class="q-hint" hidden><p class="q-label">Hint</p><p>The ZFK result is the leading term of an expansion in \(1/\beta\). What does that say about how the error decreases?</p></div>
+    <div class="q-answer" hidden><p class="q-label">Worked answer</p><p>\(U&lt;1\): about 0.88 at β = 6 and 0.93 at β = 12. The error is \(O(1/\beta)\), so it roughly halves, from 0.12 to 0.07. The correction involves α, which is why the curves depend on α even though α does not appear in the leading-order speed.</p></div>
+  </section>
+  <section class="q q-checkq" id="q-L1-2" data-qid="L1.2" data-kind="Checkpoint" data-skill="B3" data-page="lab-premixed" aria-labelledby="q-L1-2-h">
+    <h3 class="q-head" id="q-L1-2-h"><span class="q-kind">Checkpoint</span> <span class="q-num">QL1.2</span><a class="q-skill" href="../progress.html#skill-B3">B3</a></h3>
+    <div class="q-text"><p>Set Le = 0.5. The burnt-gas temperature in the plot still tends to 1, yet inside the flame \(h=\theta+y-1\) is non-zero. Explain the sign of \(h\) in the preheat zone. Which jump condition of the NEF model encodes this effect?</p></div>
+    <div class="q-hint" hidden><p class="q-label">Hint</p><p>With Le &lt; 1 the fuel diffuses towards the reaction zone faster than heat leaves it.</p></div>
+    <div class="q-answer" hidden><p class="q-label">Worked answer</p><p>With Le &lt; 1 the fuel diffuses into the reaction zone faster than heat diffuses out, so the reaction zone holds excess enthalpy: \(h&gt;0\) near the sheet and \(h\to0\) far away. In NEF theory \(h=O(1)\) after scaling by \(\beta\), and its jump condition \([\partial h/\partial n] = -l[\partial\theta_0/\partial n]\) with \(l&lt;0\) gives the extra enthalpy. The reaction-sheet temperature \(1+h_f/\beta\) rises, and so does the speed through \(\exp(h_f/2)\).</p></div>
+  </section>
+  <section class="q q-flawq" id="q-L1-3" data-qid="L1.3" data-kind="Find the flaw" data-skill="B4" data-page="lab-premixed" aria-labelledby="q-L1-3-h">
+    <h3 class="q-head" id="q-L1-3-h"><span class="q-kind">Find the flaw</span> <span class="q-num">QL1.3</span><a class="q-skill" href="../progress.html#skill-B4">B4</a></h3>
+    <div class="q-text"><p>A student traces the heat-loss curve with \(\kappa\) as the parameter and \(U\) as the unknown. Newton fails at \(k\approx0.16\), and they conclude that “the flame becomes numerically unstable before extinction”. What is wrong, and how does the lab avoid it?</p></div>
+    <div class="q-hint" hidden><p class="q-label">Hint</p><p>Look at the shape of the curve near \(k_E\). What happens to \(\mathrm d U/\mathrm d k\) there?</p></div>
+    <div class="q-answer" hidden><p class="q-label">Worked answer</p><p>\(k_E\) is a turning (fold) point: two solutions merge and \(\mathrm dU/\mathrm dk\to\infty\), so the Jacobian with respect to the unknowns \((\theta, y, U)\) becomes singular. This is extinction itself, not a numerical artefact. Treating \(U\) as the parameter and \(\kappa\) as the unknown makes the curve single-valued, so it can be followed around the fold. Pseudo-arclength continuation is the general alternative.</p></div>
+  </section>
+</section>

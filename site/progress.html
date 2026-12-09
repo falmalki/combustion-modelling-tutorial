@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-root="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My progress · Combustion Modelling</title>
+<meta name="description" content="Skill map with evidence-based mastery levels, recommendations, export and import of progress.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="assets/css/site.css">
+
+<script>/* apply saved theme before first paint (avoids a flash) */
+try{var t=localStorage.getItem('cm-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script src="assets/js/core.js" defer></script>
+<script src="assets/js/practice.js" defer></script>
+</head>
+<body class="kind-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="topbar">
+  <button class="icon-btn sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Show course contents">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true"><use href="assets/img/icons.svg#flame"/></svg>
+    <span class="brand-name">Combustion Modelling</span></a>
+  <nav class="mainnav" aria-label="Main"><ul><li><a href="learn/index.html">Learn</a></li><li><a href="labs/index.html">Labs</a></li><li><a href="practice/index.html">Practice</a></li><li><a href="resources/index.html">Resources</a></li><li><a href="progress.html" aria-current="page">My progress</a></li></ul></nav>
+  <div class="topbar-tools">
+    <button class="icon-btn search-open" type="button" aria-label="Search the course (press /)" title="Search (/)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Switch colour theme" title="Light / dark theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+  <div class="read-progress" aria-hidden="true"><span></span></div>
+</header>
+<div class="layout">
+<nav class="sidebar" id="sidebar" aria-label="Course contents">
+<p class="sidebar-title">Course contents</p>
+<p class="sidebar-part">Front matter</p><ol class="sidebar-list">
+<li><a href="learn/preface.html" data-chapter="preface"><span class="sb-num"></span><span class="sb-title">Preface</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+<li><a href="learn/how-to-use.html" data-chapter="how-to-use"><span class="sb-num"></span><span class="sb-title">Using the workbook</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+</ol>
+<p class="sidebar-part">Core chapters</p><ol class="sidebar-list">
+<li><a href="learn/foundations.html" data-chapter="foundations"><span class="sb-num">1</span><span class="sb-title">Foundations</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+<li><a href="learn/premixed.html" data-chapter="premixed"><span class="sb-num">2</span><span class="sb-title">Premixed flames</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+<li><a href="learn/diffusion.html" data-chapter="diffusion"><span class="sb-num">3</span><span class="sb-title">Diffusion flames</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+<li><a href="learn/partially-premixed.html" data-chapter="partially-premixed"><span class="sb-num">4</span><span class="sb-title">Partially premixed flames</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+<li><a href="learn/two-dimensional.html" data-chapter="two-dimensional"><span class="sb-num">5</span><span class="sb-title">Two-dimensional problems</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+<li><a href="learn/comsol.html" data-chapter="comsol"><span class="sb-num">6</span><span class="sb-title">COMSOL Multiphysics</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+<li><a href="learn/assessment.html" data-chapter="assessment"><span class="sb-num">7</span><span class="sb-title">Final assessment</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+</ol>
+<p class="sidebar-part">Appendices</p><ol class="sidebar-list">
+<li><a href="learn/asymptotics.html" data-chapter="asymptotics"><span class="sb-num">A</span><span class="sb-title">A. Asymptotics primer</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+<li><a href="learn/numerics.html" data-chapter="numerics"><span class="sb-num">B</span><span class="sb-title">B. Numerical methods</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+<li><a href="learn/codes.html" data-chapter="codes"><span class="sb-num">C</span><span class="sb-title">C. Reference codes</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+<li><a href="learn/references.html" data-chapter="references"><span class="sb-num"></span><span class="sb-title">References</span><span class="sb-progress" aria-hidden="true"></span></a></li>
+</ol>
+<p class="sidebar-part">Interactive labs</p><ol class="sidebar-list">
+<li><a href="labs/premixed.html"><span class="sb-num">&#9881;</span><span class="sb-title">Premixed flame lab</span></a></li>
+<li><a href="labs/diffusion.html"><span class="sb-num">&#9881;</span><span class="sb-title">Diffusion flame lab</span></a></li>
+<li><a href="labs/stability.html"><span class="sb-num">&#9881;</span><span class="sb-title">Stability lab</span></a></li>
+<li><a href="labs/flames2d.html"><span class="sb-num">&#9881;</span><span class="sb-title">2D edge &amp; channel flames</span></a></li>
+</ol></nav>
+<main id="main" tabindex="-1">
+
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">My progress</li></ol></nav>
+<header class="chapter-head"><p class="eyebrow">Skill map</p><h1>My progress</h1>
+<p class="section-lead">Twenty-two subskills in six branches, each at a level from 0 to 5. The target for completing the course is level 4 in every subskill (dashed outline). Levels come only from evidence, meaning your attempts and honest self-ratings, never from pages visited.</p></header>
+<div class="readouts" aria-live="polite">
+  <div class="readout"><div class="k">Questions attempted</div><div class="v" id="st-att">0</div></div>
+  <div class="readout"><div class="k">Rated “got it”</div><div class="v" id="st-got">0</div></div>
+  <div class="readout"><div class="k">Reviews due</div><div class="v" id="st-due">0</div><div class="s"><a href="practice/review.html">Open the queue</a></div></div>
+  <div class="readout"><div class="k">Mean level</div><div class="v" id="st-avg">0</div><div class="s">target 4.0</div></div>
+</div>
+<section aria-labelledby="ns"><h2 id="ns">Suggested next steps</h2><ul id="next-steps"></ul></section>
+<section aria-labelledby="sm"><h2 id="sm">Skill map</h2>
+<div class="table-wrap"><table class="skillmap" id="skillmap"><thead><tr><th scope="col">Code</th><th scope="col">Subskill</th><th scope="col">Level</th><th scope="col"><span class="visually-hidden">Numeric level</span></th></tr></thead><tbody></tbody></table></div>
+<details><summary>Text version, in the format used by the socratic-tutor sessions</summary><pre class="ascii" id="ascii"></pre></details>
+</section>
+<section aria-labelledby="rules"><h2 id="rules">How levels are earned</h2>
+<table><thead><tr><th scope="col">Level</th><th scope="col">Evidence required</th></tr></thead><tbody>
+<tr><td>0</td><td>No attempt yet.</td></tr>
+<tr><td>1</td><td>At least one attempt at a question of this subskill.</td></tr>
+<tr><td>2</td><td>At least one attempt rated “got it” or “partly”.</td></tr>
+<tr><td>3</td><td>“Got it” on two or more different questions (independent checks).</td></tr>
+<tr><td>4</td><td>Level 3, plus an <em>unprompted</em> success (no hint opened) on a checkpoint, find-the-flaw, review or assessment question.</td></tr>
+<tr><td>5</td><td>Level 4, plus a successful spaced review at least one day after the first success.</td></tr>
+</tbody></table></section>
+<section aria-labelledby="save"><h2 id="save">Save, move or reset your progress</h2>
+<p>Progress lives in this browser's local storage and is never sent anywhere. Export it to keep a copy or to move to another device. <em>Copy tutor state</em> produces the one-line “resume from:” summary that a live socratic-tutor session understands.</p>
+<div class="btn-row"><button type="button" class="btn" id="export">Export progress (JSON)</button>
+<label class="btn" for="import">Import progress…</label><input type="file" id="import" accept="application/json" class="visually-hidden">
+<button type="button" class="btn" id="copy-state">Copy tutor state</button>
+<button type="button" class="btn btn-bad" id="reset">Reset everything</button></div>
+<p class="q-meta-note" id="copy-out" aria-live="polite"></p></section>
+
+</main>
+
+</div>
+<footer class="sitefoot">
+  <div class="foot-inner">
+    <p><strong>Combustion Modelling</strong> — An interactive course on premixed, diffusion and partially premixed flames. Written in the notation of the thermo-diffusive literature
+    (Zeldovich, Liñán, Sivashinsky, Matalon, Daou and co-workers).</p>
+    <p><a href="about.html">About &amp; accessibility</a> · <a href="resources/downloads.html">PDF &amp; code downloads</a> ·
+    <a href="https://github.com/falmalki/combustion-modelling-tutorial">Source on GitHub</a> · <a href="resources/cite.html">How to cite</a></p>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-label" hidden>
+  <div class="search-panel">
+    <label id="search-label" for="search-input" class="visually-hidden">Search the course</label>
+    <input id="search-input" type="search" placeholder="Search chapters, labs, glossary…" autocomplete="off" aria-describedby="search-help" aria-controls="search-results">
+    <p id="search-help" class="visually-hidden">Results update as you type. Use the arrow keys to move through results and Enter to open one.</p>
+    <ul id="search-results" role="listbox" aria-label="Search results"></ul>
+    <p class="search-foot"><kbd>Esc</kbd> to close · <kbd>↑</kbd><kbd>↓</kbd> to move · <kbd>Enter</kbd> to open</p>
+  </div>
+</div>
+<div class="glossary-pop" role="tooltip" id="glossary-pop" hidden></div>
+</body>
+</html>

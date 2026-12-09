@@ -1,0 +1,100 @@
+<!--{"title": "Stability lab", "active": "labs:stability", "scripts": ["plot.js", "numerics.js", "workbook.js", "lab-stability.js"], "wide": true, "section": "Lab", "kind": "lab", "description": "Explore the diffusive-thermal dispersion relation, the Darrieus–Landau instability and a live Kuramoto–Sivashinsky simulation of cellular flames."}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Labs</a></li><li aria-current="page">Stability lab</li></ol></nav>
+<header class="chapter-head">
+  <p class="eyebrow">Interactive lab · Section 2.7</p>
+  <h1>Stability lab</h1>
+  <p class="section-lead">Three views of the intrinsic instabilities of premixed flames: the NEF dispersion relation derived in <a href="../learn/premixed.html#sec:instab">Section 2.7</a>, the hydrodynamic Darrieus–Landau mechanism that the constant-density model omits, and the nonlinear evolution of a cellular front described by the Kuramoto–Sivashinsky equation.</p>
+</header>
+
+<section class="outcomes" aria-labelledby="lo">
+  <h2 id="lo" class="outcomes-h">What you will be able to do</h2>
+  <ol>
+    <li>Read growth rate, most unstable wavelength and cut-off from the dispersion relation.</li>
+    <li>Locate the cellular (\(l=-2\)) and pulsating (\(l=4(1+\sqrt3)\)) thresholds and relate them to mixtures through \(\mathrm{Le}=1+l/\beta\).</li>
+    <li>Contrast diffusive-thermal and hydrodynamic instability and their scalings with \(k\).</li>
+    <li>Describe how a weakly unstable front saturates into cells, and why the mean propagation speed increases.</li>
+  </ol>
+</section>
+
+<div class="lab" style="margin-top:1.5rem">
+  <form class="lab-panel" aria-labelledby="ctl-h" onsubmit="return false">
+    <h2 id="ctl-h">Dispersion relation</h2>
+    <div class="ctl"><div class="ctl-row"><label for="l">Reduced Lewis number l</label><output id="l-v"></output></div>
+      <input type="range" id="l" min="-8" max="16" step="0.1" value="-4"><small>\(l=\beta(\mathrm{Le}-1)\)</small></div>
+    <div class="btn-row" style="margin-bottom:.8rem">
+      <button type="button" class="btn btn-sm" data-l="-6">l = −6</button><button type="button" class="btn btn-sm" data-l="-2">l = −2</button>
+      <button type="button" class="btn btn-sm" data-l="4">l = 4</button><button type="button" class="btn btn-sm" data-l="10.93">l = 10.93</button><button type="button" class="btn btn-sm" data-l="13">l = 13</button>
+    </div>
+    <div class="ctl"><div class="ctl-row"><label for="beta-conv">β used to convert l → Le</label><output id="beta-conv-v">10</output></div>
+      <input type="range" id="beta-conv" min="5" max="20" step="1" value="10"></div>
+    <hr>
+    <h2>Hydrodynamic (Darrieus–Landau)</h2>
+    <div class="ctl"><div class="ctl-row"><label for="sigma">Density ratio σ = ρ_u/ρ_b</label><output id="sigma-v"></output></div>
+      <input type="range" id="sigma" min="1" max="10" step="0.5" value="6"></div>
+  </form>
+
+  <div class="lab-main">
+    <div class="readouts" aria-live="polite">
+      <div class="readout"><div class="k">Max growth rate</div><div class="v" id="ro-smax">–</div><div class="s">units of \(S_L/\delta_L\)</div></div>
+      <div class="readout"><div class="k">Most unstable k</div><div class="v" id="ro-kmax">–</div><div class="s">cell size \(2\pi/k\): <span id="ro-lambda">–</span> \(\delta_L\)</div></div>
+      <div class="readout"><div class="k">Equivalent Le</div><div class="v" id="ro-Le">–</div><div class="s">\(1+l/\beta\)</div></div>
+      <div class="readout"><div class="k">DL coefficient</div><div class="v" id="ro-dl">–</div><div class="s">\(s = \text{coef}\cdot S_Lk\)</div></div>
+    </div>
+    <div id="ro-reg" aria-live="polite"></div>
+    <section class="plot-card" aria-labelledby="p1h">
+      <h3 id="p1h">Growth rate \(s(k)\) of the planar NEF flame</h3>
+      <p class="plot-sub">\(2\Gamma^2(\Gamma-1)+l(\Gamma-1-2s)=0,\ \Gamma=\sqrt{1+4s+4k^2}\), solved as a cubic in \(\Gamma\) with the root satisfying \(\operatorname{Re}\Gamma&gt;1\). Near \(l=-2\) the long-wave expansion gives the Kuramoto–Sivashinsky form, shown dotted.</p>
+      <div id="plot-disp"></div>
+    </section>
+    <section class="plot-card" aria-labelledby="p2h">
+      <h3 id="p2h">Darrieus–Landau: a flame of zero thickness</h3>
+      <p class="plot-sub">\(s=\dfrac{S_Lk}{\sigma+1}\big(\sqrt{\sigma^3+\sigma^2-\sigma}-\sigma\big)\). The growth is linear in \(k\) without bound, because a hydrodynamic sheet has no length scale. Diffusion, the subject of the NEF theory above, supplies the cut-off.</p>
+      <div id="plot-dl"></div>
+    </section>
+  </div>
+</div>
+
+<section class="section-wide" aria-labelledby="ksh">
+  <h2 id="ksh">Live simulation: Kuramoto–Sivashinsky cellular front</h2>
+  <p class="section-lead">\(f_t+\tfrac12 f_x^2=(1+l/2)f_{xx}-4f_{xxxx}\) on a periodic domain, integrated with the fourth-order exponential time-differencing scheme ETDRK4 (Kassam &amp; Trefethen), 256 Fourier modes, dealiased. Start from small random noise and watch cells form, merge and settle into chaotic dynamics. The ½f_x² term converts front area into propagation speed.</p>
+  <div class="lab">
+    <form class="lab-panel" onsubmit="return false" aria-label="Simulation controls">
+      <div class="ctl"><div class="ctl-row"><label for="ks-l">l</label><output id="ks-l-v"></output></div><input type="range" id="ks-l" min="-8" max="-1" step="0.5" value="-4"><small>Unstable only for l &lt; −2.</small></div>
+      <div class="ctl"><div class="ctl-row"><label for="ks-L">Domain length (× π)</label><output id="ks-L-v"></output></div><input type="range" id="ks-L" min="10" max="120" step="10" value="60"></div>
+      <div class="ctl"><div class="ctl-row"><label for="ks-spd">Steps per frame</label></div><input type="range" id="ks-spd" min="1" max="20" step="1" value="5"></div>
+      <div class="btn-row"><button type="button" class="btn btn-primary" id="ks-play" aria-pressed="false">Run</button><button type="button" class="btn" id="ks-reset">New random start</button></div>
+      <p class="q-meta-note">Animation starts paused if your system asks for reduced motion.</p>
+    </form>
+    <div class="lab-main">
+      <div class="readouts" aria-live="off">
+        <div class="readout"><div class="k">Time</div><div class="v" id="ks-t">0</div></div>
+        <div class="readout"><div class="k">Speed increment ⟨½f_x²⟩</div><div class="v" id="ks-speed">0</div></div>
+        <div class="readout"><div class="k">Front amplitude</div><div class="v" id="ks-amp">0</div></div>
+      </div>
+      <figure style="margin:0">
+        <canvas id="ks-front" width="960" height="260" class="field-canvas" style="background:var(--surface)" role="img" aria-label="Current shape of the flame front"></canvas>
+        <figcaption>Current front shape, with burnt gas above and fresh mixture below. The vertical scale is adapted to the amplitude.</figcaption>
+      </figure>
+      <figure style="margin:0">
+        <canvas id="ks-st" width="480" height="240" class="field-canvas" role="img" aria-label="Space-time diagram of the front"></canvas>
+        <figcaption>Space–time diagram, newest at the top. Colour is the normalised front position. Cell creation and merging events appear as branching lines.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section-wide" aria-labelledby="inq">
+  <h2 id="inq">Guided inquiry</h2>
+  <section class="q q-predictq" id="q-L3-1" data-qid="L3.1" data-kind="Predict first" data-skill="B5" data-page="lab-stability" aria-labelledby="q-L3-1-h">
+    <h3 class="q-head" id="q-L3-1-h"><span class="q-kind">Predict first</span> <span class="q-num">QL3.1</span><a class="q-skill" href="../progress.html#skill-B5">B5</a></h3>
+    <div class="q-text"><p>Lean hydrogen–air has Le ≈ 0.3 and β ≈ 10. Predict the sign of \(l\), whether the flame is cellular, and the order of magnitude of the cell size in flame thicknesses. Then set the slider.</p></div>
+    <div class="q-hint" hidden><p class="q-label">Hint</p><p>\(l=\beta(\mathrm{Le}-1)\). The cell size is \(2\pi/k_{\max}\).</p></div>
+    <div class="q-answer" hidden><p class="q-label">Worked answer</p><p>\(l=-7&lt;-2\), so the flame is cellular. The dispersion relation peaks at \(k\approx0.44\) with \(s_{\max}\approx0.09\), giving cells of about \(2\pi/0.44\approx14\,\delta_L\). For \(\delta_L\approx0.1\) mm that is between one and two millimetres, consistent with observed lean-hydrogen cells. (Real flames also feel Darrieus–Landau, which shifts the peak.)</p></div>
+  </section>
+  <section class="q q-checkq" id="q-L3-2" data-qid="L3.2" data-kind="Checkpoint" data-skill="B5" data-page="lab-stability" aria-labelledby="q-L3-2-h">
+    <h3 class="q-head" id="q-L3-2-h"><span class="q-kind">Checkpoint</span> <span class="q-num">QL3.2</span><a class="q-skill" href="../progress.html#skill-B5">B5</a></h3>
+    <div class="q-text"><p>Set \(l=13\) and look at \(|\operatorname{Im}s|\) near \(k=0\). What kind of instability is this, and which mixtures exhibit it? Why can a planar flame be unstable at \(k=0\) at all?</p></div>
+    <div class="q-hint" hidden><p class="q-label">Hint</p><p>A \(k=0\) mode does not wrinkle the front. What else can change in time?</p></div>
+    <div class="q-answer" hidden><p class="q-label">Worked answer</p><p>It is the pulsating (oscillatory) instability. \(\operatorname{Im}s\ne0\) and \(\operatorname{Re}s&gt;0\) at \(k=0\), so the flame speed and temperature oscillate in time while the front stays planar. It needs \(l&gt;4(1+\sqrt3)\), that is large Le and large β: rich hydrogen or heavy-hydrocarbon lean flames, and solid-propellant (gasless) combustion. The mechanism is the lag between the heat stored in the preheat zone and the reactant supply.</p></div>
+  </section>
+</section>

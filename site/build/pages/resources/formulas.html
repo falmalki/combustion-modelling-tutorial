@@ -1,0 +1,47 @@
+<!--{"title": "Formula sheet", "active": "resources", "section": "Resources", "description": "The key results of the tutorial on one printable sheet, quoted from the LaTeX source.", "toc": true}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Resources</a></li><li aria-current="page">Formula sheet</li></ol></nav>
+<header class="chapter-head"><p class="eyebrow">Resources</p><h1>Formula sheet</h1>
+<p class="section-lead">The results you will use most often. Every equation is quoted directly from the LaTeX source of the tutorial at build time, so it always matches the chapter, and its number links back to the derivation. Print it with your browser's print command; the print style removes navigation.</p>
+<p class="btn-row"><button type="button" class="btn btn-sm" onclick="window.print()">Print this sheet</button></p></header>
+<div class="notice"><strong>Use it for recall, not for learning.</strong> A formula you can quote but not derive is fragile. For each entry, ask yourself which assumption would break it.</div>
+
+<section class="formula-sheet" aria-labelledby="f1"><h2 id="f1">1. Foundations</h2>
+<h3 id="f1-param">Zeldovich number and heat-release parameter</h3>{{EQ:eq:beta-alpha}}
+<h3 id="f1-td">Thermo-diffusive model</h3>{{EQ:eq:TD-theta}}{{EQ:eq:TD-yF}}{{EQ:eq:TD-yO}}{{EQ:eq:TD-omega}}
+<h3 id="f1-da">Damköhler number and reduced strain rate</h3>{{EQ:eq:eps-strain}}
+<h3 id="f1-z">Stoichiometric mixture fraction</h3>{{EQ:eq:Zst}}
+</section>
+
+<section class="formula-sheet" aria-labelledby="f2"><h2 id="f2">2. Premixed flames</h2>
+<h3 id="f2-int">Burning rate (integral relation)</h3>{{EQ:eq:burning-rate}}
+<h3 id="f2-zfk">ZFK flame speed</h3>{{EQ:eq:ZFK-general}}
+<h3 id="f2-nef">NEF jump conditions</h3>{{EQ:eq:NEF-jumps}}
+<p>with the reduced Lewis number \(l=\beta(\mathrm{Le}-1)\).</p>
+<h3 id="f2-loss">Heat loss and extinction</h3>{{EQ:eq:heatloss-law}}
+<p>with \(k=\beta\kappa/U_0^2\). Extinction at \(k_E=1/(2e)\approx0.184\), \(U_E=e^{-1/2}\approx0.607\).</p>
+<h3 id="f2-mark">Markstein number (thermo-diffusive)</h3>{{EQ:eq:markstein-TD}}
+<h3 id="f2-dl">Darrieus–Landau growth rate</h3>{{EQ:eq:DL}}
+<h3 id="f2-disp">NEF dispersion relation</h3>{{EQ:eq:NEF-dispersion}}
+<p>Cellular instability for \(l<-2\); pulsating instability for \(l>4(1+\sqrt3)\approx10.93\).</p>
+<h3 id="f2-long">Long-wave growth rate</h3>{{EQ:eq:longwave}}
+<h3 id="f2-ks">Kuramoto–Sivashinsky equation</h3>{{EQ:eq:KS}}
+</section>
+
+<section class="formula-sheet" aria-labelledby="f3"><h2 id="f3">3. Diffusion flames</h2>
+<h3 id="f3-z">Counterflow mixture fraction</h3>{{EQ:eq:Z-cf}}
+<h3 id="f3-bs">Burke–Schumann solution (unit Lewis numbers)</h3>{{EQ:eq:BS}}
+<h3 id="f3-linan">Liñán's canonical problem</h3>{{EQ:eq:linan}}{{EQ:eq:linan-delta}}
+<h3 id="f3-ext">Extinction correlation</h3>{{EQ:eq:linan-ext}}
+</section>
+
+<section class="formula-sheet" aria-labelledby="f4"><h2 id="f4">4. Partially premixed flames</h2>
+<h3 id="f4-sl">Laminar speed across the mixing layer</h3>{{EQ:eq:SL-Z}}
+<h3 id="f4-kin">Kinematic balance at the edge</h3>{{EQ:eq:kinematic}}
+<h3 id="f4-exp">Effect of thermal expansion</h3>{{EQ:eq:ruetsch}}
+</section>
+
+<section class="formula-sheet" aria-labelledby="f5"><h2 id="f5">5. Two-dimensional problems</h2>
+<h3 id="f5-st">Effective burning speed in a channel</h3>{{EQ:eq:ST}}
+<h3 id="f5-taylor">Taylor dispersion in thick flames</h3>{{EQ:eq:taylor-ST}}{{EQ:eq:taylor-exact}}
+<p>with \(\gamma=8/945\) for plane Poiseuille flow.</p>
+</section>

@@ -1,0 +1,17 @@
+<!--{"title": "Labs", "active": "labs", "section": "Labs", "description": "Four live simulators that solve the combustion models in the browser."}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li aria-current="page">Labs</li></ol></nav>
+<header class="chapter-head"><p class="eyebrow">Interactive</p><h1>Labs</h1>
+<p class="section-lead">Each lab solves the models of the tutorial live, in your browser, with the algorithms of the reference Python codes. Use them in the predict, observe, explain cycle: write a prediction in a guided-inquiry question first, then run the lab.</p></header>
+<div class="cards">
+  <a class="card" href="premixed.html"><span class="card-k">Chapter 2</span><h3>Premixed flame lab</h3><p>Banded Newton solver for the planar flame eigenvalue problem. Profiles, U(β) for three Lewis numbers, and the heat-loss turning point.</p><span class="card-foot">Agrees with codes/premixed_1d.py to within 0.1 %</span></a>
+  <a class="card" href="diffusion.html"><span class="card-k">Chapter 3</span><h3>Diffusion flame lab</h3><p>Temperature-controlled continuation of the counterflow S-curve, ignition and extinction, the Burke–Schumann limit, and Liñán's correlation.</p><span class="card-foot">Agrees with codes/counterflow_df.py to 3 decimals</span></a>
+  <a class="card" href="stability.html"><span class="card-k">Section 2.7</span><h3>Stability lab</h3><p>NEF dispersion relation (cellular and pulsating), the Darrieus–Landau growth rate, and an ETDRK4 Kuramoto–Sivashinsky simulation.</p><span class="card-foot">Dispersion relation exact to machine precision</span></a>
+  <a class="card" href="flames2d.html"><span class="card-k">Chapters 4–5</span><h3>2D edge &amp; channel flames</h3><p>Triple flames in a strained mixing layer and premixed flames in Poiseuille flow, by implicit pseudo-time marching.</p><span class="card-foot">Verification note included</span></a>
+</div>
+<section aria-labelledby="tips"><h2 id="tips">Using the labs well</h2>
+<ul>
+  <li><strong>Predict before you click.</strong> A wrong prediction you then correct is remembered far better than a result you only watched.</li>
+  <li><strong>Read the numbers.</strong> Every plot has a <em>Show data</em> table and CSV and PNG export, and hovering shows exact values.</li>
+  <li><strong>Check convergence.</strong> Labs report Newton iterations or residuals; a curve is only as good as its convergence.</li>
+  <li><strong>Keyboard and screen readers.</strong> All controls are standard form elements, and results are announced in live regions.</li>
+</ul></section>

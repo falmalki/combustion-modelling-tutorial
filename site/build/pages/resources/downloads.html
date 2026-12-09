@@ -1,0 +1,37 @@
+<!--{"title": "PDF and code downloads", "active": "resources", "section": "Resources", "description": "Download the student and instructor PDFs, the Python reference codes and the COMSOL LiveLink script."}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Resources</a></li><li aria-current="page">Downloads</li></ol></nav>
+<header class="chapter-head"><p class="eyebrow">Resources</p><h1>PDF and code downloads</h1>
+<p class="section-lead">The website and the PDFs are built from the same LaTeX source. The PDFs are best for printing and for long reading sessions; the website adds the labs, the earn-the-answer workbook and progress tracking.</p></header>
+
+<section aria-labelledby="d-pdf"><h2 id="d-pdf">The tutorial as PDF</h2>
+<div class="cards">
+<article class="card card-static"><span class="card-k">PDF · about 3.7 MB</span><h3>Student workbook</h3><p>All chapters with the questions and hints. Answers are not included, so the workbook can be used for self-testing.</p><p class="card-foot"><a class="btn btn-sm btn-primary" href="../downloads/main.pdf" download>Download main.pdf</a></p></article>
+<article class="card card-static"><span class="card-k">PDF · about 3.7 MB</span><h3>Instructor edition</h3><p>The same text with every answer collected in an appendix. If you are studying alone, try each question before you look.</p><p class="card-foot"><a class="btn btn-sm" href="../downloads/main_instructor.pdf" download>Download main_instructor.pdf</a></p></article>
+</div>
+<p class="notice">If a download link does not work (for example when you open the site from a local copy), the files are also in the <a href="https://github.com/falmalki/combustion-modelling-tutorial/blob/claude/combustion-tutorial/main.pdf">GitHub repository</a>.</p>
+</section>
+
+<section aria-labelledby="d-code"><h2 id="d-code">Python reference codes</h2>
+<p>The codes produce every data figure of the tutorial and are the reference against which the labs were verified. They need Python 3 with NumPy, SciPy and Matplotlib. <code>python3 run_all.py</code> regenerates all data and figures in about 30 minutes. Appendix C (<a href="../learn/codes.html">Codes</a>) explains how they are organised.</p>
+<p><a class="btn btn-sm btn-primary" href="../downloads/codes.zip" download>Download all codes (zip)</a></p>
+<div class="table-wrap" tabindex="0"><table>
+<caption>Contents of the codes folder</caption>
+<thead><tr><th scope="col">File</th><th scope="col">What it does</th><th scope="col">Used in</th></tr></thead>
+<tbody>
+<tr><td><a href="../downloads/codes/fdtools.py"><code>fdtools.py</code></a></td><td>Finite-difference and Newton toolbox shared by the other scripts</td><td>All</td></tr>
+<tr><td><a href="../downloads/codes/premixed_1d.py"><code>premixed_1d.py</code></a></td><td>Planar premixed flame: profiles, \(U(\beta)\), heat-loss turning point</td><td>Chapter 2, <a href="../labs/premixed.html">premixed lab</a></td></tr>
+<tr><td><a href="../downloads/codes/instability.py"><code>instability.py</code></a></td><td>Dispersion relation and Kuramoto–Sivashinsky simulation</td><td>Section 2.7, <a href="../labs/stability.html">stability lab</a></td></tr>
+<tr><td><a href="../downloads/codes/counterflow_df.py"><code>counterflow_df.py</code></a></td><td>Counterflow diffusion flame: S-curves and Liñán's problem</td><td>Chapter 3, <a href="../labs/diffusion.html">diffusion lab</a></td></tr>
+<tr><td><a href="../downloads/codes/td2d.py"><code>td2d.py</code></a></td><td>Two-dimensional thermo-diffusive solver: triple flames and Poiseuille flames</td><td>Chapters 4–5, <a href="../labs/flames2d.html">2D lab</a></td></tr>
+<tr><td><a href="../downloads/codes/make_figures.py"><code>make_figures.py</code></a></td><td>Produces the figures from the computed data</td><td>All figures</td></tr>
+<tr><td><a href="../downloads/codes/run_all.py"><code>run_all.py</code></a></td><td>Runs everything in order</td><td></td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="d-comsol"><h2 id="d-comsol">COMSOL</h2>
+<p><a href="../downloads/comsol/planar_flame_livelink.m"><code>planar_flame_livelink.m</code></a>: a LiveLink for MATLAB script that builds Model 1, the planar flame. See the <a href="comsol.html">COMSOL walkthroughs</a>.</p>
+</section>
+
+<section aria-labelledby="d-src"><h2 id="d-src">Source</h2>
+<p>The LaTeX source, the website source and its build scripts are in the <a href="https://github.com/falmalki/combustion-modelling-tutorial">GitHub repository</a>. The site is rebuilt with <code>python3 site/build/build_site.py</code>; see <code>site/README.md</code>.</p>
+</section>

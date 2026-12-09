@@ -1,0 +1,73 @@
+<!--{"title": "Home", "active": "", "scripts": ["numerics.js", "hero.js"], "wide": true, "section": "Home", "description": "A self-contained, interactive graduate course on the mathematical modelling of premixed, diffusion and partially premixed flames: derivations, asymptotics, numerics, 2D problems and COMSOL."}-->
+<section class="hero" aria-labelledby="hero-h">
+  <div>
+    <p class="eyebrow">Graduate course · Thermo-diffusive combustion theory</p>
+    <h1 id="hero-h">Mathematical modelling of combustion</h1>
+    <p class="lead">Premixed, diffusion and partially premixed flames. Derive the models, solve them with matched asymptotics and with Newton's method, extend them to two dimensions, and build them in COMSOL. The notation and terminology follow the thermo-diffusive literature of Zeldovich, Liñán, Sivashinsky, Matalon, Daou and co-workers.</p>
+    <div class="btn-row" style="margin-top:1.2rem">
+      <a class="btn btn-primary" href="learn/index.html">Start the course</a>
+      <a class="btn" href="practice/diagnostic.html">Take the placement diagnostic</a>
+      <a class="btn" href="labs/index.html">Open a lab</a>
+    </div>
+    <p class="notice" id="continue" hidden style="margin-top:1rem">Continue where you left off: <a href="#">…</a> <span data-n></span></p>
+    <ul class="stats" aria-label="Course in numbers">
+      <li><b>13</b><span>chapters &amp; appendices</span></li>
+      <li><b>90</b><span>Socratic questions</span></li>
+      <li><b>4</b><span>live simulators</span></li>
+      <li><b>2,100+</b><span>typeset formulas</span></li>
+    </ul>
+  </div>
+  <figure class="hero-art">
+    <canvas id="hero-canvas" role="img" aria-label="Animated cellular flame front computed live from the Kuramoto–Sivashinsky equation"></canvas>
+    <figcaption>Live: a cellular premixed flame front, \(f_t+\tfrac12f_x^2=(1+l/2)f_{xx}-4f_{xxxx}\) with \(l=-4.5\), integrated in your browser. <button type="button" class="btn btn-sm" id="hero-pause" aria-pressed="false">Pause animation</button></figcaption>
+  </figure>
+</section>
+
+<section class="section-wide" aria-labelledby="how">
+  <h2 id="how">How the course works</h2>
+  <p class="section-lead">The course is designed around retrieval practice and productive struggle rather than passive reading. Every chapter follows the same five-step cycle.</p>
+  <ol class="path">
+    <li><h3>Diagnose</h3><p>Each chapter opens with diagnostic questions, answered before reading, so you know where to slow down.</p></li>
+    <li><h3>Learn</h3><p>Complete derivations with every step shown. Key results and physical insights are boxed, and terms are explained on hover.</p></li>
+    <li><h3>Predict &amp; explore</h3><p>Predict an outcome, then test it in a live simulator that solves the same equations.</p></li>
+    <li><h3>Earn the answer</h3><p>Write an attempt first. The hint unlocks after one attempt and the worked answer after two. Then rate yourself honestly.</p></li>
+    <li><h3>Review &amp; assess</h3><p>Questions return after 1, 3, 7 and 21 days, and the skill map shows evidence-based mastery levels.</p></li>
+  </ol>
+</section>
+
+<section class="section-wide" aria-labelledby="flames">
+  <h2 id="flames">Three families of flames</h2>
+  <div class="cards">
+    <a class="card" href="learn/premixed.html"><span class="card-k">Chapter 2</span><h3>Premixed flames</h3><p>The planar flame as a nonlinear eigenvalue problem, ZFK and NEF asymptotics, heat loss and extinction, stretch and the Markstein number, and diffusive-thermal instabilities.</p><span class="card-foot">≈ 5 h · 16 questions · 2 labs</span></a>
+    <a class="card" href="learn/diffusion.html"><span class="card-k">Chapter 3</span><h3>Diffusion flames</h3><p>The strained mixing layer, the Burke–Schumann limit with non-unity Lewis numbers, the S-shaped curve, and Liñán's diffusion-flame regime and extinction.</p><span class="card-foot">≈ 3 h · 10 questions · 1 lab</span></a>
+    <a class="card" href="learn/partially-premixed.html"><span class="card-k">Chapter 4</span><h3>Partially premixed flames</h3><p>Triple and edge flames in the Daou–Liñán strained mixing layer: scalings in \(\beta\sqrt\varepsilon\), advancing and retreating edges, and thermal-expansion effects.</p><span class="card-foot">≈ 3 h · 9 questions · 1 lab</span></a>
+  </div>
+  <div class="cards">
+    <a class="card" href="learn/foundations.html"><span class="card-k">Chapter 1</span><h3>Foundations</h3><p>From the conservation laws to the thermo-diffusive model: non-dimensionalisation, \(\beta\), \(\alpha\), \(\mathrm{Le}\), coupling functions and the mixture fraction.</p></a>
+    <a class="card" href="learn/two-dimensional.html"><span class="card-k">Chapter 5</span><h3>Two-dimensional problems</h3><p>Flames in Poiseuille flow, Taylor dispersion and the thick-flame limit, Hele-Shaw cells, the Burke–Schumann slot burner, and 2D numerics.</p></a>
+    <a class="card" href="learn/comsol.html"><span class="card-k">Chapter 6</span><h3>COMSOL Multiphysics</h3><p>Six models built step by step in the Coefficient Form PDE interface, with global equations for eigenvalues, continuation sweeps and LiveLink for MATLAB.</p></a>
+  </div>
+</section>
+
+<section class="section-wide" aria-labelledby="labs-h">
+  <h2 id="labs-h">Live simulators</h2>
+  <p class="section-lead">The labs run the same algorithms as the reference Python codes, ported to JavaScript and checked against them. Nothing is precomputed except the reference curves used for comparison.</p>
+  <div class="cards">
+    <a class="card" href="labs/premixed.html"><span class="card-k">Lab</span><h3>Premixed flame</h3><p>Profiles, \(U(\beta)\), and extinction by heat loss through the turning point.</p></a>
+    <a class="card" href="labs/diffusion.html"><span class="card-k">Lab</span><h3>Diffusion flame</h3><p>The S-curve by temperature-controlled continuation; Burke–Schumann and Liñán.</p></a>
+    <a class="card" href="labs/stability.html"><span class="card-k">Lab</span><h3>Stability</h3><p>Dispersion relations, Darrieus–Landau, and a live Kuramoto–Sivashinsky front.</p></a>
+    <a class="card" href="labs/flames2d.html"><span class="card-k">Lab</span><h3>2D edge &amp; channel flames</h3><p>Triple flames in a strained layer and flames in a Poiseuille channel.</p></a>
+  </div>
+</section>
+
+<section class="section-wide" aria-labelledby="res-h">
+  <h2 id="res-h">Also in the course</h2>
+  <div class="cards">
+    <a class="card" href="resources/glossary.html"><h3>Glossary &amp; notation</h3><p>45 terms in Daou's terminology, plus the complete table of symbols.</p></a>
+    <a class="card" href="resources/formulas.html"><h3>Formula sheet</h3><p>One printable page with every key result.</p></a>
+    <a class="card" href="practice/flashcards.html"><h3>Flashcards</h3><p>Spaced-repetition cards for formulas and concepts.</p></a>
+    <a class="card" href="resources/reading.html"><h3>Annotated reading list</h3><p>The papers behind each chapter and what each one contributes.</p></a>
+    <a class="card" href="resources/comsol.html"><h3>COMSOL walkthroughs</h3><p>Settings tables and scripts for every model.</p></a>
+    <a class="card" href="resources/downloads.html"><h3>PDF &amp; code</h3><p>Student and instructor PDFs, Python solvers and the LiveLink script.</p></a>
+  </div>
+</section>

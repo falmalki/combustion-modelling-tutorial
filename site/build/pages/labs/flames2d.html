@@ -1,0 +1,90 @@
+<!--{"title": "2D edge and channel flames", "active": "labs:flames2d", "scripts": ["plot.js", "numerics.js", "flame2d.js", "../data/ref2d.js", "workbook.js", "lab-2d.js"], "wide": true, "section": "Lab", "kind": "lab", "description": "Solve two-dimensional thermo-diffusive flames live: triple (edge) flames in a strained mixing layer and premixed flames in a Poiseuille channel."}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Labs</a></li><li aria-current="page">2D edge &amp; channel flames</li></ol></nav>
+<header class="chapter-head">
+  <p class="eyebrow">Interactive lab · Chapters 4 and 5</p>
+  <h1>Two-dimensional edge and channel flames</h1>
+  <p class="section-lead">A two-dimensional thermo-diffusive solver running in your browser. Watch the temperature field converge to a steady travelling flame while the flame speed \(U\) settles. Each converged run adds a point to the speed curve, so you can build \(U(\varepsilon)\) for edge flames, or \(S_T(A)\) for channel flames, one run at a time.</p>
+</header>
+
+<section class="outcomes" aria-labelledby="lo">
+  <h2 id="lo" class="outcomes-h">What you will be able to do</h2>
+  <ol>
+    <li>Recognise the three branches of a triple flame (lean and rich premixed wings, trailing diffusion flame) in computed fields.</li>
+    <li>Show that strain slows edge flames and eventually makes them retreat (\(U&lt;0\)), and that \(\mathrm{Le}&lt;1\) favours advancing edges.</li>
+    <li>Explain why a Poiseuille flow increases the effective burning speed \(S_T=U+\bar u\) through front curvature and area.</li>
+    <li>Judge convergence and verification of a 2D computation: residuals, grid, and comparison with independent references.</li>
+  </ol>
+</section>
+
+<div class="guide">
+  <h3>Models and method</h3>
+  <p><strong>Edge flame (Daou &amp; Liñán).</strong> \(U\theta_x-\varepsilon y\,\theta_y=\nabla^2\theta+2\omega\), and similarly for \(y_F,\,y_O\) with \(\mathrm{Le}^{-1}\nabla^2\) and \(-\omega\). The inflow profiles are \(y_F=\tfrac12[1+\operatorname{erf}(y\sqrt{\mathrm{Le}\,\varepsilon/2})]\) and \(y_O=1-\dots\), with \(\omega=B\,y_Fy_O\,e^{\beta(\theta-1)/(1+\alpha(\theta-1))}\). \(B=422.03\) makes the planar stoichiometric flame have \(U=1\) (β = 8, α = 0.8, S = 1).</p>
+  <p><strong>Channel flame.</strong> \((U+u(y))\theta_x=\nabla^2\theta+\omega\) and \((U+u)y_x=\mathrm{Le}^{-1}\nabla^2y-\omega\), with \(u=A(1-y^2/\ell^2)\) and adiabatic walls at \(y=\ell\) (symmetry at \(y=0\)).</p>
+  <p><strong>Method.</strong> Pseudo-time marching with an approximately factored implicit operator in delta form, and an exact point-implicit treatment of the reaction. The converged state solves the steady discrete equations exactly. \(U\) is driven by feedback so that \(\theta=1/2\) at the origin. This replaces the large sparse Newton solve of <code>codes/td2d.py</code>, which is too heavy for a browser; both are described in <a href="../learn/two-dimensional.html">Chapter 5</a> and <a href="../learn/numerics.html">Appendix B</a>.</p>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Problem" style="margin-top:1.5rem">
+  <button type="button" role="tab" id="tab-triple" data-mode="triple" aria-selected="true" aria-controls="lab2d">Edge (triple) flame</button>
+  <button type="button" role="tab" id="tab-channel" data-mode="channel" aria-selected="false" aria-controls="lab2d" tabindex="-1">Channel (Poiseuille) flame</button>
+</div>
+
+<div class="lab" id="lab2d" role="tabpanel">
+  <form class="lab-panel" aria-label="Parameters" onsubmit="return false">
+    <fieldset data-panel="triple"><legend>Edge flame</legend>
+      <div class="ctl"><div class="ctl-row"><label for="eps">Strain rate ε</label><output id="eps-v"></output></div><input type="range" id="eps" min="0.02" max="0.38" step="0.02" value="0.1"><small>\(\varepsilon=a\delta_L/S_L\) is an inverse Damköhler number.</small></div>
+      <div class="ctl"><div class="ctl-row"><label for="Le2">Lewis numbers Le_F = Le_O</label><output id="Le2-v"></output></div><input type="range" id="Le2" min="0.5" max="2" step="0.5" value="1"></div>
+    </fieldset>
+    <fieldset data-panel="channel" hidden><legend>Channel flame</legend>
+      <div class="ctl"><div class="ctl-row"><label for="A">Flow amplitude A</label><output id="A-v"></output></div><input type="range" id="A" min="-3" max="6" step="0.5" value="2"><small>Mean flow \(\bar u=2A/3\). A &gt; 0: flow opposes propagation.</small></div>
+      <div class="ctl"><div class="ctl-row"><label for="ell">Half-width ℓ</label><output id="ell-v"></output></div><input type="range" id="ell" min="1" max="8" step="1" value="5"></div>
+      <div class="ctl"><div class="ctl-row"><label for="LeC">Lewis number Le</label><output id="LeC-v"></output></div><input type="range" id="LeC" min="0.5" max="2" step="0.5" value="1"></div>
+    </fieldset>
+    <div class="ctl"><label for="fieldsel">Field shown</label>
+      <select id="fieldsel"><option value="theta">Temperature θ</option><option value="omega">Reaction rate ω</option><option value="fuel">Fuel y_F</option><option value="oxid">Oxidiser y_O</option></select></div>
+    <div class="btn-row"><button type="button" class="btn btn-primary" id="run2" aria-pressed="false">Solve</button><button type="button" class="btn" id="reset2">Restart</button></div>
+    <p class="q-meta-note" id="grid-info"></p>
+    <p class="status" id="status2" role="status" aria-live="polite"></p>
+  </form>
+  <div class="lab-main">
+    <div class="readouts">
+      <div class="readout"><div class="k">Flame speed U</div><div class="v" id="ro-U2">–</div></div>
+      <div class="readout"><div class="k">S_T = U + 2A/3</div><div class="v" id="ro-ST">–</div><div class="s">channel only</div></div>
+      <div class="readout"><div class="k">Pseudo-time</div><div class="v" id="ro-t">–</div></div>
+      <div class="readout"><div class="k">Residual</div><div class="v" id="ro-res">–</div></div>
+    </div>
+    <figure style="margin:0" class="plot-card">
+      <canvas id="field" width="960" height="480" class="field-canvas" role="img" aria-label="Computed two-dimensional field; contour lines mark θ = 0.5 (dashed white), the reaction zone (blue) and the stoichiometric line (green)"></canvas>
+      <div class="colorbar" id="cbar" aria-hidden="true"></div>
+      <div class="colorbar-labels"><span id="cbar-lo"></span><span id="cbar-name"></span><span id="cbar-hi"></span></div>
+      <figcaption><span id="axes-note"></span> Dashed white: \(\theta=1/2\). Blue: \(\omega=\omega_{\max}/4\). Green dotted: stoichiometric line \(Z=1/2\).</figcaption>
+    </figure>
+    <section class="plot-card" aria-labelledby="h-hist"><h3 id="h-hist">Convergence of U</h3><div id="plot-hist"></div></section>
+    <section class="plot-card" aria-labelledby="h-curve"><h3 id="h-curve">Speed curve: your runs and the references</h3>
+      <p class="plot-sub">Solid lines: reference computed with this solver by continuation. Hollow circles: the Newton reference used for the PDF figures. See the verification note below.</p>
+      <div id="plot-curve"></div></section>
+  </div>
+</div>
+
+<section class="section-wide" aria-labelledby="ver">
+  <h2 id="ver">Verification note</h2>
+  <div class="callout">
+    <p>For channel flames, and for edge flames with \(\varepsilon\le0.24\), this browser solver and the Newton solver of <code>codes/td2d.py</code> agree to within 0.1–2 %. Examples: \(U=0.2801\) against 0.2817 at \(\varepsilon=0.1\), and \(-0.0926\) against \(-0.0923\) at \(\varepsilon=0.2\).</p>
+    <p>For \(0.26\le\varepsilon\le0.30\) the two codes <strong>disagree</strong>: about \(-0.57\) against \(-0.38\) at \(\varepsilon=0.3\). The browser solver's value does not change under grid refinement (\(h_{\min}=0.1\to0.05\)), changes of domain size, central or upwind convection, or continuation from smaller \(\varepsilon\). Its curve falls smoothly to extinction near \(\varepsilon\approx0.39\), consistent with \(\varepsilon_E\approx0.40\). The Newton code, started from the browser solution, returns to its own values, which suggests that the difference lies in the discretisations rather than in two solution branches. The cause has not yet been identified. Until it is, treat the edge-flame speeds for \(\varepsilon&gt;0.24\) in {{REF:fig:edge-U}} of the PDF as unverified. This is a good example of why the tutorial insists on independent checks (skill E3).</p>
+  </div>
+</section>
+
+<section class="section-wide" aria-labelledby="inq">
+  <h2 id="inq">Guided inquiry</h2>
+  <section class="q q-predictq" id="q-L4-1" data-qid="L4.1" data-kind="Predict first" data-skill="D3" data-page="lab-flames2d" aria-labelledby="q-L4-1-h">
+    <h3 class="q-head" id="q-L4-1-h"><span class="q-kind">Predict first</span> <span class="q-num">QL4.1</span><a class="q-skill" href="../progress.html#skill-D3">D3</a></h3>
+    <div class="q-text"><p>At ε = 0.2 with Le = 1 the edge is nearly stationary. Predict the sign of \(U\) at the same strain for Le = 0.5, and give the physical reason. Then run it.</p></div>
+    <div class="q-hint" hidden><p class="q-label">Hint</p><p>Think of the curved premixed wings near the edge. For Le &lt; 1, does curvature towards the fresh gas strengthen or weaken a flame (Markstein number)?</p></div>
+    <div class="q-answer" hidden><p class="q-label">Worked answer</p><p>\(U&gt;0\): the edge advances strongly. The reference curve gives \(U\approx1.35\) at ε = 0.2. The edge is convex towards the fresh mixture, and with Le &lt; 1 the reduced Lewis number \(l\) is negative, so the Markstein number is small or negative and curvature strengthens the flame (focusing of the deficient reactant). The burning rate near the edge exceeds the planar value and the edge outruns even a planar stoichiometric flame.</p></div>
+  </section>
+  <section class="q q-checkq" id="q-L4-2" data-qid="L4.2" data-kind="Checkpoint" data-skill="E1" data-page="lab-flames2d" aria-labelledby="q-L4-2-h">
+    <h3 class="q-head" id="q-L4-2-h"><span class="q-kind">Checkpoint</span> <span class="q-num">QL4.2</span><a class="q-skill" href="../progress.html#skill-E1">E1</a></h3>
+    <div class="q-text"><p>In the channel tab, compare A = 4 and A = −3 with ℓ = 5. In both cases \(S_T&gt;1\) even though the planar flame speed is \(U_{1D}\approx0.917\). Why does the flow increase the burning speed regardless of its direction?</p></div>
+    <div class="q-hint" hidden><p class="q-label">Hint</p><p>Compare the area of the curved front with the channel cross-section, and remember that \(S_T\) measures the total consumption per unit cross-section.</p></div>
+    <div class="q-answer" hidden><p class="q-label">Worked answer</p><p>The non-uniform flow curves the front, upstream-pointing for A &gt; 0 and downstream-pointing (tulip-like) for A &lt; 0. A curved front has more area than the cross-section, and with Le = 1 each element burns at roughly \(S_L\), so the consumption per unit cross-section \(S_T\) rises with the front area. The effect is even in A at small amplitude, giving a quadratic increase, as the reference curve shows (\(S_T\approx2.4\) at A = 5, about 1.45 at A = −3).</p></div>
+  </section>
+</section>

@@ -1,0 +1,17 @@
+<!--{"title": "Flashcards", "active": "practice", "scripts": ["practice.js"], "section": "Practice", "description": "Spaced-repetition flashcards for the key formulas of combustion theory."}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Practice</a></li><li aria-current="page">Flashcards</li></ol></nav>
+<header class="chapter-head"><p class="eyebrow">Spaced repetition</p><h1>Flashcards</h1>
+<p class="section-lead">Recall the answer before flipping, then grade yourself. <kbd>Space</kbd> flips the card and <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> grade it (again, hard, good). Cards you know well come back after days or weeks.</p></header>
+<div class="filterbar"><label for="fc-deck">Deck</label> <select id="fc-deck"></select> <span class="q-meta-note" id="fc-due"></span></div>
+<div class="meter" aria-hidden="true"><span id="fc-meter" style="width:0"></span></div>
+<p class="q-meta-note" id="fc-known"></p>
+<div class="flashcard" id="fc">
+  <div class="flashcard-inner">
+    <div class="fc-face fc-front"><span class="fc-deck"></span><div class="fc-body"></div></div>
+    <div class="fc-face fc-back" aria-hidden="true"><span class="fc-deck"></span><div class="fc-body"></div></div>
+  </div>
+</div>
+<div class="btn-row" style="justify-content:center"><button type="button" class="btn btn-primary" id="fc-flip">Flip card</button></div>
+<div class="btn-row" id="fc-grade" hidden style="justify-content:center;margin-top:.8rem" role="group" aria-label="Grade your recall">
+  <button type="button" class="btn btn-bad" data-g="again">1 · Again</button><button type="button" class="btn btn-warn" data-g="hard">2 · Hard</button><button type="button" class="btn btn-ok" data-g="good">3 · Good</button>
+</div>

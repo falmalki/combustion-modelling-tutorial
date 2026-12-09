@@ -1,0 +1,59 @@
+<!--{"title": "Annotated reading list", "active": "resources", "section": "Resources", "description": "The references of the tutorial grouped by topic, with notes on where and why each is used.", "toc": true}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Resources</a></li><li aria-current="page">Reading list</li></ol></nav>
+<header class="chapter-head"><p class="eyebrow">Resources</p><h1>Annotated reading list</h1>
+<p class="section-lead">The 29 works of the <a href="../learn/references.html">bibliography</a>, grouped by topic. Each note says where the tutorial uses the work and what you will find there, so you can decide what to read next. Full citations are on the references page.</p></header>
+<div class="notice">How to read a research paper efficiently: read the abstract and the figures first, then the formulation, and only then the analysis. Compare the paper's scalings with the <a href="notation.html">notation of this tutorial</a> before comparing formulas.</div>
+
+<section aria-labelledby="r-books"><h2 id="r-books">Textbooks and monographs</h2>
+<p>Start here for background beyond the thermo-diffusive model.</p>
+<ul class="ref-list">
+<li><a href="../learn/references.html#ref-Law2006">Law (2006)</a>, <em>Combustion Physics</em>. <span class="ref-note">Cited in Chapter 1 for chemistry and transport background and typical property values. A broad modern text: use it when you need the physics behind a parameter.</span></li>
+<li><a href="../learn/references.html#ref-Williams1985">Williams (1985)</a>, <em>Combustion Theory</em>. <span class="ref-note">Cited in Chapter 1. The classical reference on the formulation of reacting-flow equations and on activation-energy asymptotics.</span></li>
+<li><a href="../learn/references.html#ref-PoinsotVeynante2005">Poinsot and Veynante (2005)</a>, <em>Theoretical and Numerical Combustion</em>. <span class="ref-note">Cited in Chapter 1. Useful for the numerical side: how the simplified models relate to full simulations of laminar and turbulent flames.</span></li>
+<li><a href="../learn/references.html#ref-BuckmasterLudford1982">Buckmaster and Ludford (1982)</a>, <em>Theory of Laminar Flames</em>. <span class="ref-note">Background reading, not cited in a specific section. A monograph on the asymptotic theory of laminar flames, the approach followed throughout Chapters 2–5.</span></li>
+<li><a href="../learn/references.html#ref-ZBLM1985">Zeldovich, Barenblatt, Librovich and Makhviladze (1985)</a>, <em>The Mathematical Theory of Combustion and Explosions</em>. <span class="ref-note">Background reading. The foundational monograph of the Russian school, where many of the ideas behind the ZFK analysis originate.</span></li>
+<li><a href="../learn/references.html#ref-LinanWilliams1993">Liñán and Williams (1993)</a>, <em>Fundamental Aspects of Combustion</em>. <span class="ref-note">Background reading. A concise, physically argued account of the main combustion problems.</span></li>
+<li><a href="../learn/references.html#ref-Peters2000">Peters (2000)</a>, <em>Turbulent Combustion</em>. <span class="ref-note">Background reading for where the laminar results lead: flamelet models use the strained laminar flames of Chapters 2 and 3 as building blocks.</span></li>
+</ul></section>
+
+<section aria-labelledby="r-pm"><h2 id="r-pm">Premixed flames: structure, stretch and stability (Chapter 2)</h2>
+<ul class="ref-list">
+<li><a href="../learn/references.html#ref-BNS1985">Berestycki, Nicolaenko and Scheurer (1985)</a>. <span class="ref-note">Cited for the existence and uniqueness of the travelling-wave solution, the mathematical justification of treating \(U\) as an eigenvalue ({{REF:sec:pm-planar-model}}).</span></li>
+<li><a href="../learn/references.html#ref-Clavin1985">Clavin (1985)</a>. <span class="ref-note">Cited for the hydrodynamic theory of flame fronts and flame stretch ({{REF:sec:stretch}}). A long review; read the sections on the Markstein length and on the Darrieus–Landau instability.</span></li>
+<li><a href="../learn/references.html#ref-MatalonMatkowsky1982">Matalon and Matkowsky (1982)</a>. <span class="ref-note">Cited for the derivation of the flame as a gasdynamic discontinuity with a stretch-dependent speed, the basis of the Markstein relation used in {{REF:sec:stretch}}.</span></li>
+<li><a href="../learn/references.html#ref-Sivashinsky1977CST">Sivashinsky (1977), CST</a>. <span class="ref-note">Cited for the classical diffusional-thermal theory of cellular flames, the threshold \(l<-2\) in {{REF:sec:instab}}.</span></li>
+<li><a href="../learn/references.html#ref-Sivashinsky1977AA">Sivashinsky (1977), Acta Astronautica</a>. <span class="ref-note">Cited for the nonlinear front equation that the Kuramoto–Sivashinsky equation {{REF:eq:KS}} reproduces. The <a href="../labs/stability.html">stability lab</a> simulates it.</span></li>
+<li><a href="../learn/references.html#ref-JoulinClavin1979">Joulin and Clavin (1979)</a>. <span class="ref-note">Cited for the effect of heat loss on the pulsating instability: losses lower the threshold \(l_P=4(1+\sqrt3)\) of the adiabatic theory.</span></li>
+<li><a href="../learn/references.html#ref-Matalon2007">Matalon (2007)</a>. <span class="ref-note">Cited in Chapter 3 for instabilities of diffusion flames; it also reviews premixed instabilities. The best single entry point to the stability literature.</span></li>
+</ul></section>
+
+<section aria-labelledby="r-df"><h2 id="r-df">Diffusion flames (Chapter 3)</h2>
+<ul class="ref-list">
+<li><a href="../learn/references.html#ref-Linan1974">Liñán (1974)</a>. <span class="ref-note">The source of the canonical counterflow problem {{REF:eq:linan}} and of the extinction correlation {{REF:eq:linan-ext}}. A demanding but central paper; work through {{REF:sec:linan}} first.</span></li>
+<li><a href="../learn/references.html#ref-NishiokaLawTakeno1996">Nishioka, Law and Takeno (1996)</a>. <span class="ref-note">Cited for the flame-controlling continuation method, the idea behind the temperature-controlled continuation of {{REF:eq:temp-control}} used in the <a href="../labs/diffusion.html">diffusion lab</a>.</span></li>
+<li><a href="../learn/references.html#ref-DaouLinan1998CTM">Daou and Liñán (1998), CTM</a>. <span class="ref-note">Cited in Chapters 1, 3 and 4. Unequal diffusivities in strained mixing layers: the formulation of the strained mixing layer and of ignition and extinction fronts used in Chapters 3 and 4.</span></li>
+</ul></section>
+
+<section aria-labelledby="r-pp"><h2 id="r-pp">Edge and triple flames (Chapter 4)</h2>
+<ul class="ref-list">
+<li><a href="../learn/references.html#ref-Buckmaster2002">Buckmaster (2002)</a>. <span class="ref-note">A review of edge flames, cited for the view of the edge as the propagating end of a diffusion flame. Read it for the wider context: flame spread, flame holes and lifted flames.</span></li>
+<li><a href="../learn/references.html#ref-DaouLinan1998PCI">Daou and Liñán (1998), PCI</a>. <span class="ref-note">Triple flames in mixing layers with non-unity Lewis numbers: the model of {{REF:sec:pp-model}} and the analysis of the flame tip. The <a href="../labs/flames2d.html">2D lab</a> solves this problem.</span></li>
+<li><a href="../learn/references.html#ref-RuetschVervischLinan1995">Ruetsch, Vervisch and Liñán (1995)</a>. <span class="ref-note">Cited for the effect of heat release on triple flames: flow deflection raises the propagation speed towards {{REF:eq:ruetsch}}.</span></li>
+<li><a href="../learn/references.html#ref-DaouLinan1999">Daou and Liñán (1999)</a>. <span class="ref-note">Cited in Chapters 1 and 2. Ignition and extinction fronts propagating along counterflowing premixed layers, an edge-flame problem; also cited for the reduced strain-rate scaling of Chapter 1.</span></li>
+</ul></section>
+
+<section aria-labelledby="r-2d"><h2 id="r-2d">Flames in channels and Taylor dispersion (Chapter 5)</h2>
+<ul class="ref-list">
+<li><a href="../learn/references.html#ref-DaouMatalon2001">Daou and Matalon (2001)</a>. <span class="ref-note">Flame propagation in Poiseuille flow under adiabatic conditions: the formulation of {{REF:sec:poiseuille}} and the effective burning speed {{REF:eq:ST}}.</span></li>
+<li><a href="../learn/references.html#ref-DaouMatalon2002">Daou and Matalon (2002)</a>. <span class="ref-note">The same problem with conductive heat loss to the walls; the basis of COMSOL Model 5.</span></li>
+<li><a href="../learn/references.html#ref-DaouDoldMatalon2002">Daou, Dold and Matalon (2002)</a>. <span class="ref-note">The thick-flame limit and Damköhler's hypothesis: cited for the unit-Lewis-number result of {{REF:sec:taylor}}.</span></li>
+<li><a href="../learn/references.html#ref-Taylor1953">Taylor (1953)</a>. <span class="ref-note">The original paper on shear-enhanced dispersion, the mechanism behind the factor \(1+\gamma\mathrm{Pe}^2\) in {{REF:eq:taylor-ST}}. Short and very readable.</span></li>
+<li><a href="../learn/references.html#ref-DaouPearceAlMalki2018">Daou, Pearce and Al-Malki (2018)</a>. <span class="ref-note">Taylor dispersion in premixed combustion with non-unity Lewis number: the source of {{REF:eq:taylor-ST}}.</span></li>
+<li><a href="../learn/references.html#ref-PearceDaou2014">Pearce and Daou (2014)</a>. <span class="ref-note">Cited for the effect of thermal expansion on Taylor-dispersion-controlled flames in narrow channels.</span></li>
+</ul></section>
+
+<section aria-labelledby="r-num"><h2 id="r-num">Numerical methods (Appendix B)</h2>
+<ul class="ref-list">
+<li><a href="../learn/references.html#ref-Keller1977">Keller (1977)</a>. <span class="ref-note">Pseudo-arclength continuation, used to follow solution branches around turning points (Chapter 2 and Appendix B).</span></li>
+<li><a href="../learn/references.html#ref-KassamTrefethen2005">Kassam and Trefethen (2005)</a>. <span class="ref-note">The ETDRK4 scheme with contour-integral evaluation of its coefficients, used for the Kuramoto–Sivashinsky simulations here and in the stability lab. Includes short MATLAB codes.</span></li>
+</ul></section>

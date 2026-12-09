@@ -1,0 +1,90 @@
+<!--{"title": "COMSOL walkthroughs", "active": "resources", "section": "Resources", "description": "Step-by-step COMSOL Multiphysics walkthroughs for the six models of the tutorial, with a troubleshooting guide.", "toc": true, "scripts": ["resources.js"]}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Resources</a></li><li aria-current="page">COMSOL walkthroughs</li></ol></nav>
+<header class="chapter-head"><p class="eyebrow">Resources · Chapter 6 companion</p><h1>COMSOL walkthroughs</h1>
+<p class="section-lead">A working companion to <a href="../learn/comsol.html">Chapter 6</a>. Tick the steps as you build each model; your ticks are stored in this browser only. Menu names refer to COMSOL 6.x and may differ slightly between versions.</p></header>
+
+<div class="outcomes"><p class="outcomes-h">After these walkthroughs you should be able to</p><ul>
+<li>translate a thermo-diffusive equation into the coefficients of the Coefficient Form PDE;</li>
+<li>impose a propagation-speed eigenvalue with a Global Equation and a pinning condition;</li>
+<li>continue a solution in a parameter, and around a turning point;</li>
+<li>validate a COMSOL result against an independent reference value before trusting it.</li></ul></div>
+
+<section aria-labelledby="c-dict"><h2 id="c-dict">The dictionary</h2>
+<p>COMSOL's Coefficient Form PDE solves</p>
+{{EQ:eq:comsol-cf}}
+<p>For a field obeying \(\partial_t\phi_m+\boldsymbol v\cdot\nabla\phi_m=\mathrm{Le}_m^{-1}\nabla^2\phi_m+\text{source}_m\), set \(d_a=1\) (time-dependent only), \(c=\mathrm{Le}_m^{-1}\), \(\boldsymbol\beta=\boldsymbol v\), \(f=\text{source}_m\), and all other coefficients to zero. COMSOL's \(\alpha\), \(\beta\), \(\gamma\) have nothing to do with the heat-release parameter, the Zeldovich number or Liñán's \(\gamma\).</p>
+<div class="notice"><strong>Validate first.</strong> Before any new study, reproduce \(U=0.91729\) for the planar flame with \(\beta=10\), \(\mathrm{Le}=1\), \(\alpha=0.8\). The <a href="../labs/premixed.html">premixed lab</a> gives the same value in your browser.</div>
+</section>
+
+<section aria-labelledby="c-common"><h2 id="c-common">Set-up common to all models</h2>
+<ol class="checklist" data-list="comsol-common">
+<li><label><input type="checkbox"> <strong>Model Wizard</strong>: space dimension, then <em>Mathematics &gt; PDE Interfaces &gt; Coefficient Form PDE</em> with variables <code>th yF</code> (or <code>th yF yO</code>); add <em>Global ODEs and DAEs</em>; choose a <em>Stationary</em> study.</label></li>
+<li><label><input type="checkbox"> Root node: <strong>Unit System = None</strong>.</label></li>
+<li><label><input type="checkbox"> <strong>Parameters</strong>: <code>beta 10</code>, <code>alph 0.8</code>, <code>Le 1</code>, <code>kappa 0</code>, <code>thpin 0.5</code>, <code>L1 25</code>, <code>L2 40</code>. Avoid the names <code>alpha</code>, <code>beta</code>, <code>gamma</code> for anything else.</label></li>
+<li><label><input type="checkbox"> <strong>Variables</strong>: <code>om = beta^2/(2*Le)*max(yF,0)*exp(beta*(th-1)/(1+alph*(th-1)))</code>.</label></li>
+<li><label><input type="checkbox"> <strong>Integration couplings</strong>: <code>intop1</code> on the pinning point \(x=0\) (point level); <code>intop2</code> over the whole domain.</label></li>
+<li><label><input type="checkbox"> <strong>Global Equation</strong>: name <code>U</code>, equation <code>intop1(th)-thpin</code>, initial value <code>1</code>.</label></li>
+<li><label><input type="checkbox"> <strong>Elements</strong>: quadratic Lagrange (the default).</label></li>
+<li><label><input type="checkbox"> <strong>Solver</strong>: Fully Coupled, Automatic highly nonlinear (Newton), 50–100 iterations, <strong>direct</strong> linear solver (MUMPS or PARDISO).</label></li>
+<li><label><input type="checkbox"> <strong>Initial values</strong>: <code>th = if(x&lt;0,exp(x),1)</code>, <code>yF = if(x&lt;0,1-exp(Le*x),0)</code>.</label></li>
+<li><label><input type="checkbox"> <strong>Continuation</strong>: auxiliary sweep, e.g. <code>beta</code> in <code>range(5,1,20)</code>.</label></li>
+</ol>
+<p class="checklist-status status" data-for="comsol-common" role="status" aria-live="polite"></p>
+<details class="callout"><summary>Why must the linear solver be direct?</summary><p>The row of the Global Equation has a zero diagonal entry, because the pinning condition does not contain \(U\). The system is not diagonally dominant. Direct solvers with pivoting handle it; standard iterative solvers and preconditioners fail. This is the bordered system of {{REF:sec:pm-newton}}.</p></details>
+</section>
+
+<section aria-labelledby="c-models"><h2 id="c-models">The six models</h2>
+<div class="cards">
+<article class="card card-static"><span class="card-k">Model 1 · 1D</span><h3>Planar premixed flame</h3>
+<p>Interval \(-L_1,-2,2,L_2\); \(c=(1,1/\mathrm{Le})\), \(\beta=U\), \(f=(\omega-\kappa\theta,-\omega)\). Maximum element size 0.02 in the middle domain.</p>
+<p><strong>Check:</strong> \(U=0.9173\) at \(\beta=10\), \(\mathrm{Le}=1\); and <code>intop2(om)</code> equals \(U\) ({{REF:eq:burning-rate}}).</p>
+<p><strong>Turning point:</strong> make <code>kappa</code> the global unknown and sweep <code>U</code> from <code>0.995*U0</code> to <code>0.3*U0</code>, with \(L_2=600\).</p>
+<p class="card-foot"><a href="../learn/comsol.html#sec:comsol-premixed1d">Full steps</a> · <a href="../labs/premixed.html">Premixed lab</a></p></article>
+<article class="card card-static"><span class="card-k">Model 2 · 2D, time-dependent</span><h3>Diffusive-thermal instability</h3>
+<p>Rectangle \([-20,30]\times[0,L_y]\), periodic in \(y\), \(d_a=1\), \(\boldsymbol\beta=(U_0,0)\); perturbed front <code>xf = 0.05*cos(2*pi*y/Ly)</code>.</p>
+<p><strong>Check:</strong> the slope of \(\ln|x_f(0)-x_f(L_y/2)|\) against \(t\) is \(\mathrm{Re}\,s(k)\), compared with {{REF:eq:NEF-dispersion}}. Finite \(\beta\) shifts the thresholds.</p>
+<p class="card-foot"><a href="../learn/comsol.html#sec:comsol-instab">Full steps</a> · <a href="../labs/stability.html">Stability lab</a></p></article>
+<article class="card card-static"><span class="card-k">Model 3 · 1D</span><h3>Counterflow diffusion flame and S-curve</h3>
+<p>Interval \([-8,8]\); \(\beta=-x\) for all three variables; unknown <code>lnDa</code> with <code>intop1(th)-thc</code> at \(\eta_{st}\), sweeping <code>thc</code>.</p>
+<p><strong>Check:</strong> plot <code>lnDa/log(10)</code> against <code>maxop1(th)</code> and compare with {{REF:fig:scurve}}. Liñán's equation is a second, one-variable model.</p>
+<p class="card-foot"><a href="../learn/comsol.html#sec:comsol-df">Full steps</a> · <a href="../labs/diffusion.html">Diffusion lab</a></p></article>
+<article class="card card-static"><span class="card-k">Model 4 · 2D</span><h3>Triple and edge flames</h3>
+<p>Calibrate <code>B</code> on a 1D two-reactant flame first (\(B=422.03\) for \(\beta=8\), \(\alpha=0.8\), \(S=1\)). Rectangle \([-25,40]\times[-L_y,L_y]\), \(L_y=5\sqrt{2/\epsilon}\); \(\boldsymbol\beta=(U,-\epsilon y)\).</p>
+<p><strong>Check:</strong> \(U(\epsilon)\) against {{REF:fig:edge-U}}, but read the <a href="../labs/flames2d.html#ver">verification note</a> for \(\epsilon&gt;0.24\).</p>
+<p class="card-foot"><a href="../learn/comsol.html#sec:comsol-triple">Full steps</a> · <a href="../labs/flames2d.html">2D lab</a></p></article>
+<article class="card card-static"><span class="card-k">Model 5 · 2D</span><h3>Premixed flames in channels</h3>
+<p>Rectangle \([-40,60]\times[0,\ell]\); \(\boldsymbol\beta=(U+A(1-(y/\ell)^2),0)\); zero flux on both walls, or <code>th=0</code> on \(y=\ell\) for isothermal walls.</p>
+<p><strong>Check:</strong> <code>intop2(om)/ell</code> must equal <code>U+2*A/3</code>; for \(\ell=0.1\) compare with {{REF:eq:taylor-ST}}.</p>
+<p class="card-foot"><a href="../learn/comsol.html#sec:comsol-poiseuille">Full steps</a> · <a href="../labs/flames2d.html">2D lab, channel tab</a></p></article>
+<article class="card card-static"><span class="card-k">Model 6 · 2D</span><h3>Variable-density reacting flow</h3>
+<p>Route A: dimensionless low-Mach equations with Laminar Flow (density <code>1/(1+q*th)</code>) and two Coefficient Form PDEs. Route B: dimensional physics interfaces with Reacting Flow coupling.</p>
+<p><strong>Essential:</strong> manual scaling of the dependent variables, and at least 10 quadratic elements across the reaction zone.</p>
+<p class="card-foot"><a href="../learn/comsol.html#sec:comsol-reacting">Full steps</a></p></article>
+</div></section>
+
+<section aria-labelledby="c-trouble"><h2 id="c-trouble">Troubleshooter</h2>
+<p>Choose the symptom you see. The remedies are those of {{REF:sec:comsol-trouble}}.</p>
+<div class="filterbar"><label for="trouble-pick">Symptom</label>
+<select id="trouble-pick">
+<option value="">Choose a symptom…</option>
+<option value="t1">Newton does not converge from the first parameter value</option>
+<option value="t2">“Matrix is singular”</option>
+<option value="t3">Solution converges to the trivial state (θ ≡ 0 or 1)</option>
+<option value="t4">Continuation stops at a turning point</option>
+<option value="t5">Oscillations or negative mass fractions</option>
+<option value="t6">Speed depends on the domain size</option>
+<option value="t7">Results depend on the mesh</option>
+</select></div>
+<div id="trouble-out" class="callout" role="status" aria-live="polite"><p>No symptom selected.</p></div>
+<template id="t1"><p>Improve the initial guess (use the asymptotic solution); start with a smaller \(\beta\), for example \(\beta=4\), and continue; use <em>Automatic highly nonlinear</em> damping; increase the maximum number of iterations.</p></template>
+<template id="t2"><p>The eigenvalue is not tied to an equation (the Global Equation is missing, or the pinning point is not in the mesh); or the pinning point lies where \(\theta\) is flat (\(\theta_{\mathrm{pin}}\) close to 0 or 1). Use a direct solver with pivoting (MUMPS or PARDISO).</p></template>
+<template id="t3"><p>The pinning condition is not active, or \(\theta_{\mathrm{pin}}\) lies outside \((0,\theta_{\max})\). Check <code>intop1</code>.</p></template>
+<template id="t4"><p>Swap the unknown and the parameter (prescribe \(U\), solve for \(\kappa\)), or use temperature-controlled continuation as in Model 3.</p></template>
+<template id="t5"><p>Refine the mesh in the reaction zone; use <code>max(yF,0)</code> in \(\omega\); enable streamline diffusion for strong convection; reduce the domain-size-to-element ratio.</p></template>
+<template id="t6"><p>Lengthen the domain: upstream especially for \(\mathrm{Le}&lt;1\), downstream with heat loss. In partially premixed problems use a strained layer so that the frozen state is exact.</p></template>
+<template id="t7"><p>Use at least 10 quadratic elements in the reaction zone, \(h\lesssim0.1/\beta\); across channels, resolve the Taylor cell problem.</p></template>
+</section>
+
+<section aria-labelledby="c-script"><h2 id="c-script">Scripting with LiveLink for MATLAB</h2>
+<p>The script <a href="../downloads/comsol/planar_flame_livelink.m"><code>planar_flame_livelink.m</code></a> builds Model 1 and is listed in {{REF:sec:comsol-livelink}}. API calls differ between versions: the safest route is to build the model in the GUI, save it with <em>File &gt; Save As &gt; Model File for MATLAB (*.m)</em>, and edit the generated code.</p>
+</section>

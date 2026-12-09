@@ -1,0 +1,62 @@
+<!--{"title": "Notation and scalings", "active": "resources", "section": "Resources", "description": "Symbols, reference scales and conventions used throughout the tutorial.", "toc": true}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li><a href="index.html">Resources</a></li><li aria-current="page">Notation</li></ol></nav>
+<header class="chapter-head"><p class="eyebrow">Resources</p><h1>Notation and scalings</h1>
+<p class="section-lead">The tutorial follows the conventions of the thermo-diffusive literature, in particular the papers of Daou and co-workers. This page collects the symbols and scales in one place and flags the conventions that differ between textbooks.</p></header>
+
+<section aria-labelledby="n-scales"><h2 id="n-scales">Reference scales</h2>
+<div class="table-wrap" tabindex="0"><table>
+<caption>Scales used to make the premixed problems dimensionless</caption>
+<thead><tr><th scope="col">Quantity</th><th scope="col">Scale</th><th scope="col">Methane–air, order of magnitude</th></tr></thead>
+<tbody>
+<tr><td>Length</td><td>\(\delta_L=D_T/S_L\)</td><td>about 0.05 mm</td></tr>
+<tr><td>Speed</td><td>\(S_L\), the planar adiabatic burning speed</td><td>about 0.4 m/s</td></tr>
+<tr><td>Time</td><td>\(t_L=\delta_L/S_L=D_T/S_L^2\)</td><td>about 0.14 ms</td></tr>
+<tr><td>Temperature</td><td>\(\theta=(T-T_u)/(T_{\mathrm{ad}}-T_u)\)</td><td>\(\theta=0\) fresh, \(\theta=1\) burnt</td></tr>
+<tr><td>Mass fractions</td><td>\(y_F=Y_F/Y_{F,u}\), \(y_O=Y_O/Y_{O,u}\)</td><td>\(y_F=1\) in the fresh mixture</td></tr>
+</tbody></table></div>
+<p>The reaction rate is normalised as</p>
+\[\omega=\frac{\beta^2}{2\mathrm{Le}}\,y_F\exp\!\left(\frac{\beta(\theta-1)}{1+\alpha(\theta-1)}\right),\]
+<p>so that the planar adiabatic flame speed tends to one as \(\beta\to\infty\). Diffusion flames are scaled with the strain rate instead, and the Damköhler number \(\mathrm{Da}=1/\epsilon\) compares the flow time with the chemical time ({{REF:eq:eps-strain}}).</p>
+</section>
+
+<section aria-labelledby="n-symbols"><h2 id="n-symbols">Table of symbols</h2>
+<div class="table-wrap" tabindex="0"><table>
+<caption>Symbols, as in {{REF:sec:symbols}}</caption>
+<thead><tr><th scope="col">Symbol</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><td>\(\theta\)</td><td>reduced temperature \((T-T_u)/(T_{\mathrm{ad}}-T_u)\)</td></tr>
+<tr><td>\(y_F,\ y_O\)</td><td>reduced fuel and oxidiser mass fractions</td></tr>
+<tr><td>\(\omega\)</td><td>dimensionless reaction rate</td></tr>
+<tr><td>\(\beta\)</td><td>Zeldovich number \(E(T_{\mathrm{ad}}-T_u)/R^0T_{\mathrm{ad}}^2\)</td></tr>
+<tr><td>\(\alpha\)</td><td>heat-release parameter \((T_{\mathrm{ad}}-T_u)/T_{\mathrm{ad}}\)</td></tr>
+<tr><td>\(\mathrm{Le},\ \mathrm{Le}_F,\ \mathrm{Le}_O\)</td><td>Lewis numbers \(D_T/D_i\)</td></tr>
+<tr><td>\(l\)</td><td>reduced Lewis number \(\beta(\mathrm{Le}-1)\)</td></tr>
+<tr><td>\(U\)</td><td>dimensionless propagation speed (eigenvalue), in units of \(S_L\)</td></tr>
+<tr><td>\(S_L,\ \delta_L\)</td><td>laminar burning speed, flame thickness \(D_T/S_L\)</td></tr>
+<tr><td>\(\Lambda\)</td><td>reduced reaction-rate prefactor (\(=\beta^2/2\mathrm{Le}\) asymptotically)</td></tr>
+<tr><td>\(\mathrm{Da},\ \epsilon\)</td><td>Damköhler number, reduced strain rate (\(\epsilon=1/\mathrm{Da}\))</td></tr>
+<tr><td>\(\kappa,\ k\)</td><td>heat-loss coefficient and reduced heat loss \(k=\beta\kappa\)</td></tr>
+<tr><td>\(Z,\ Z_{st}\)</td><td>mixture fraction and its stoichiometric value</td></tr>
+<tr><td>\(S\)</td><td>stoichiometric coefficient of the feed streams</td></tr>
+<tr><td>\(H\)</td><td>excess enthalpy \(\theta+y_F-1\)</td></tr>
+<tr><td>\(h\)</td><td>\(\mathcal{O}(1)\) enthalpy perturbation, \(H=h/\beta\) (NEF)</td></tr>
+<tr><td>\(\mathcal{M},\ \mathcal{L}\)</td><td>Markstein number, Markstein length</td></tr>
+<tr><td>\(\mathbb{K}\)</td><td>flame stretch</td></tr>
+<tr><td>\(\delta,\ \gamma\)</td><td>Liñán's reduced Damköhler number and asymmetry parameter</td></tr>
+<tr><td>\(\mathrm{Pe}\)</td><td>Péclet number (flow amplitude \(\times\) channel half-width\(/D_T\))</td></tr>
+<tr><td>\(\ell\)</td><td>channel half-width in units of \(\delta_L\)</td></tr>
+<tr><td>\(A\)</td><td>dimensionless flow amplitude</td></tr>
+<tr><td>\(\sigma\) or \(s\)</td><td>growth rate of perturbations; \(k\) is also the wavenumber where unambiguous</td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="n-conv"><h2 id="n-conv">Conventions that differ between sources</h2>
+<ul>
+<li><strong>Zeldovich number.</strong> Some texts write \(\mathrm{Ze}\) for \(\beta\). Both are defined with \(T_{\mathrm{ad}}^2\) in the denominator.</li>
+<li><strong>Heat-release parameter.</strong> Here \(\alpha=(T_{\mathrm{ad}}-T_u)/T_{\mathrm{ad}}\). Hydrodynamic theories often use instead the density ratio \(r=\sigma=\rho_u/\rho_b\), which for an ideal gas at constant pressure equals \(1/(1-\alpha)\).</li>
+<li><strong>Lewis number.</strong> \(\mathrm{Le}=D_T/D\), thermal over molecular diffusivity, so \(\mathrm{Le}>1\) means the reactant diffuses <em>more slowly</em> than heat.</li>
+<li><strong>Reduced heat loss.</strong> \(k=\beta\kappa\) in general; in the heat-loss law it is normalised by the adiabatic speed, \(k=\beta\kappa/U_0^2\).</li>
+<li><strong>Growth rate and wavenumber.</strong> \(s\) (or \(\sigma\)) is the growth rate and \(k\) the wavenumber in the stability sections; the context distinguishes \(k\) from the reduced heat loss.</li>
+<li><strong>Frame of reference.</strong> In the planar problem the flame is held fixed and the fresh mixture enters from \(x\to-\infty\) with speed \(U\) ({{REF:eq:pf-bc}}); \(U\) is therefore the propagation speed relative to the fresh gas.</li>
+</ul>
+</section>

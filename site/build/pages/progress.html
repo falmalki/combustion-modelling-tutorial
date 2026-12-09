@@ -1,0 +1,31 @@
+<!--{"title": "My progress", "active": "progress", "scripts": ["practice.js"], "section": "Progress", "description": "Skill map with evidence-based mastery levels, recommendations, export and import of progress."}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">My progress</li></ol></nav>
+<header class="chapter-head"><p class="eyebrow">Skill map</p><h1>My progress</h1>
+<p class="section-lead">Twenty-two subskills in six branches, each at a level from 0 to 5. The target for completing the course is level 4 in every subskill (dashed outline). Levels come only from evidence, meaning your attempts and honest self-ratings, never from pages visited.</p></header>
+<div class="readouts" aria-live="polite">
+  <div class="readout"><div class="k">Questions attempted</div><div class="v" id="st-att">0</div></div>
+  <div class="readout"><div class="k">Rated “got it”</div><div class="v" id="st-got">0</div></div>
+  <div class="readout"><div class="k">Reviews due</div><div class="v" id="st-due">0</div><div class="s"><a href="practice/review.html">Open the queue</a></div></div>
+  <div class="readout"><div class="k">Mean level</div><div class="v" id="st-avg">0</div><div class="s">target 4.0</div></div>
+</div>
+<section aria-labelledby="ns"><h2 id="ns">Suggested next steps</h2><ul id="next-steps"></ul></section>
+<section aria-labelledby="sm"><h2 id="sm">Skill map</h2>
+<div class="table-wrap"><table class="skillmap" id="skillmap"><thead><tr><th scope="col">Code</th><th scope="col">Subskill</th><th scope="col">Level</th><th scope="col"><span class="visually-hidden">Numeric level</span></th></tr></thead><tbody></tbody></table></div>
+<details><summary>Text version, in the format used by the socratic-tutor sessions</summary><pre class="ascii" id="ascii"></pre></details>
+</section>
+<section aria-labelledby="rules"><h2 id="rules">How levels are earned</h2>
+<table><thead><tr><th scope="col">Level</th><th scope="col">Evidence required</th></tr></thead><tbody>
+<tr><td>0</td><td>No attempt yet.</td></tr>
+<tr><td>1</td><td>At least one attempt at a question of this subskill.</td></tr>
+<tr><td>2</td><td>At least one attempt rated “got it” or “partly”.</td></tr>
+<tr><td>3</td><td>“Got it” on two or more different questions (independent checks).</td></tr>
+<tr><td>4</td><td>Level 3, plus an <em>unprompted</em> success (no hint opened) on a checkpoint, find-the-flaw, review or assessment question.</td></tr>
+<tr><td>5</td><td>Level 4, plus a successful spaced review at least one day after the first success.</td></tr>
+</tbody></table></section>
+<section aria-labelledby="save"><h2 id="save">Save, move or reset your progress</h2>
+<p>Progress lives in this browser's local storage and is never sent anywhere. Export it to keep a copy or to move to another device. <em>Copy tutor state</em> produces the one-line “resume from:” summary that a live socratic-tutor session understands.</p>
+<div class="btn-row"><button type="button" class="btn" id="export">Export progress (JSON)</button>
+<label class="btn" for="import">Import progress…</label><input type="file" id="import" accept="application/json" class="visually-hidden">
+<button type="button" class="btn" id="copy-state">Copy tutor state</button>
+<button type="button" class="btn btn-bad" id="reset">Reset everything</button></div>
+<p class="q-meta-note" id="copy-out" aria-live="polite"></p></section>

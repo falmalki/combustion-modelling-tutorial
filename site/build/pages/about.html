@@ -1,0 +1,58 @@
+<!--{"title": "About and accessibility", "active": "", "section": "About", "description": "Design rationale, accessibility statement, verification policy and privacy of the combustion modelling website.", "toc": true}-->
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li aria-current="page">About</li></ol></nav>
+<header class="chapter-head"><p class="eyebrow">About</p><h1>About this site</h1>
+<p class="section-lead">How the site is designed, how its numbers were checked, what it does with your data, and how accessible it is.</p></header>
+
+<section aria-labelledby="a-what"><h2 id="a-what">What it is</h2>
+<p>An interactive, graduate-level course on the mathematical modelling of premixed, diffusion and partially premixed flames in the thermo-diffusive framework. It contains the full text of the LaTeX tutorial, four browser-based simulators, a Socratic workbook with 80 questions plus guided-inquiry questions in the labs, spaced review, flashcards, a skill map, and reference material. The PDFs and the website are generated from one source, so they cannot drift apart.</p>
+</section>
+
+<section aria-labelledby="a-design"><h2 id="a-design">Design rationale</h2>
+<p>Each feature follows a principle with good evidence from learning research.</p>
+<div class="table-wrap" tabindex="0"><table>
+<caption>Learning principles and where the site applies them</caption>
+<thead><tr><th scope="col">Principle</th><th scope="col">How the site applies it</th></tr></thead>
+<tbody>
+<tr><td>Stated learning outcomes and constructive alignment</td><td>Every chapter and lab opens with outcomes; the questions and the final assessment are tagged with the skills they test, and the <a href="progress.html">skill map</a> reports against those skills.</td></tr>
+<tr><td>Retrieval practice and the generation effect</td><td>“Earn the answer”: you write an attempt before the hint appears (after one attempt) and before the answer appears (after two). Attempts stay on your device.</td></tr>
+<tr><td>Metacognition</td><td>After reading an answer you rate yourself (got it, partly, not yet); the skill map is built from these ratings, not from page views.</td></tr>
+<tr><td>Spacing</td><td><a href="practice/review.html">Review</a> and <a href="practice/flashcards.html">flashcards</a> use Leitner boxes with intervals of 1, 3, 7, 21 and 60 days; mastery level 5 requires a passed review at least one day later.</td></tr>
+<tr><td>Predict, observe, explain</td><td>Labs pair each experiment with a “predict first” question, so the simulation confirms or corrects a commitment you have made.</td></tr>
+<tr><td>Pre-training</td><td>Prerequisites are listed per chapter, the <a href="practice/diagnostic.html">diagnostic</a> suggests where to start, and glossary terms open in popovers.</td></tr>
+<tr><td>Mayer's multimedia principles</td><td><em>Coherence</em>: no decorative media. <em>Signalling</em>: key results in boxes, numbered equations. <em>Spatial contiguity</em>: labels on plots, captions beside figures. <em>Segmenting</em>: short sections, each with its own questions. <em>Learner control</em>: simulations run when you press Solve or Play; the two short demonstrations that start by themselves (the home-page flame and the Kuramoto–Sivashinsky animation) can be paused and stay still if your system asks for reduced motion.</td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="a-verify"><h2 id="a-verify">Verification policy</h2>
+<p>Numbers you can trust are the point of a scientific course. Every simulator was compared with the reference Python codes of the tutorial before publication, and the comparisons are stated on each lab page.</p>
+<ul>
+<li>Planar premixed flame: speeds within 0.1 % of <code>premixed_1d.py</code>; heat-loss turning point at \(k\approx0.160\) for \(\beta=10\).</li>
+<li>Counterflow diffusion flame: ignition and extinction Damköhler numbers agree with <code>counterflow_df.py</code> to three decimals in \(\log_{10}\mathrm{Da}\).</li>
+<li>Dispersion relation: residual of the computed roots at machine precision.</li>
+<li>Two-dimensional flames: Poiseuille-flow speeds within about 2 % (\(A=0\) and \(A=5\), \(\ell=5\)); triple-flame speeds within 1 % at the strain rates checked in detail (\(\varepsilon=0.1\) and \(0.2\)).</li>
+</ul>
+<p><strong>One discrepancy is open.</strong> For triple flames with \(\varepsilon\) between 0.26 and 0.30 the browser solver and the Python code disagree; the details are in the <a href="labs/flames2d.html#ver">verification note of the 2D lab</a>. We report it rather than hide it. If you find an error, please open an issue in the <a href="https://github.com/falmalki/combustion-modelling-tutorial/issues">repository</a>.</p>
+</section>
+
+<section aria-labelledby="a-a11y"><h2 id="a-a11y">Accessibility statement</h2>
+<p>The site aims to conform to the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a> at level AA.</p>
+<ul>
+<li><strong>Mathematics</strong> is rendered as HTML for display together with MathML, so screen readers that support MathML can read and navigate equations.</li>
+<li><strong>Plots</strong> are drawn on canvas; each one has a <em>Show data</em> table with the plotted values, and can be exported as CSV.</li>
+<li><strong>Keyboard</strong>: every control is a standard form element or button, focus is always visible, a skip link leads to the content, and search opens with <kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd>.</li>
+<li><strong>Live results</strong> from simulators and the workbook are announced through polite live regions.</li>
+<li><strong>Colour</strong>: text contrast meets AA in the light and dark themes; colour maps are perceptually uniform (viridis, inferno) and never the only carrier of information.</li>
+<li><strong>Motion</strong>: every animation has a pause control and does not start if your system asks for reduced motion.</li>
+<li><strong>Reflow and print</strong>: layouts work down to 320 px wide and at 400 % zoom; chapters print without navigation.</li>
+</ul>
+<p><strong>How this was checked.</strong> Automated tests with axe-core on every page, keyboard-only walkthroughs, and checks of both themes. The site has not been audited independently, and automated tests cannot find every barrier.</p>
+<p><strong>Known limitations.</strong> The two-dimensional field plots are images of a computed field; their summaries (the front position and speed) are given as text, but the full field is not available non-visually. Long equations may need horizontal scrolling on narrow screens. Please report any barrier through the repository's issue tracker.</p>
+</section>
+
+<section aria-labelledby="a-privacy"><h2 id="a-privacy">Privacy</h2>
+<p>The site has no accounts, no cookies, no analytics and no external requests: the site uses your system's fonts, and the KaTeX library is served from the site itself. Your attempts, ratings and review schedule are stored only in your browser's local storage. You can export them, import them on another device, or delete them on the <a href="progress.html">progress page</a>.</p>
+</section>
+
+<section aria-labelledby="a-credits"><h2 id="a-credits">Credits</h2>
+<p>Mathematics typesetting by <a href="https://katex.org">KaTeX</a> (MIT licence). LaTeX to HTML conversion by <a href="https://pandoc.org">pandoc</a>. The models and results are those of the papers in the <a href="resources/reading.html">reading list</a>.</p>
+</section>
